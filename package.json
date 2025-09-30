@@ -1,0 +1,64 @@
+{
+  "name": "instagram-downloader",
+  "version": "1.0.0",
+  "description": "Instagram post scraper using Apify to extract all media files",
+  "main": "app.js",
+  "scripts": {
+    "dev": "nodemon --exec \"START_SERVER=true node\" app.js",
+    "dev:http": "USE_SSL=false nodemon --exec \"START_SERVER=true node\" app.js",
+    "dev:exit": "nodemon app.js",
+    "start": "START_SERVER=true node app.js",
+    "kill": "taskkill /F /IM node.exe",
+    "explanation": "P?Tidat skript pro ru??nA- ukon??enA- v??ech Node.js proces?_",
+    "test": "echo \"Running tests...\" && exit 0",
+    "test:apify": "node tests/test-apify-simple.js",
+    "test:full": "node tests/test-full-pipeline.js",
+    "test:debug": "node tests/test-apify-debug.js",
+    "test:all": "echo \"Running all tests...\" && node tests/test-apify-simple.js && node tests/test-full-pipeline.js && node tests/test-ui-verification.js",
+    "serve": "http-server frontend/public -p 3001 --cors",
+    "serve:frontend": "cd frontend && npm run dev",
+    "open": "start http://localhost:3000"
+  },
+  "keywords": [
+    "instagram",
+    "downloader",
+    "scraper",
+    "media",
+    "photos",
+    "videos",
+    "apify",
+    "cors",
+    "proxy",
+    "web"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.899.0",
+    "@cloudflare/workers-types": "^4.20250927.0",
+    "sqlite3": "^5.1.7",
+    "wrangler": "^4.40.3"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "http-server": "^14.1.1",
+    "nodemon": "^3.0.1",
+    "shadcn": "^3.3.1"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/instagram-downloader.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/instagram-downloader/issues"
+  },
+  "homepage": "https://github.com/yourusername/instagram-downloader#readme",
+  "directories": {
+    "doc": "docs",
+    "test": "tests",
+    "lib": "src"
+  }
+}

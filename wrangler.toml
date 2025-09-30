@@ -1,0 +1,11 @@
+name = "instagram-scraper"
+compatibility_date = "2025-09-30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "instascrapper"
+database_id = "d1ab9c2e-c431-484b-a454-73fe39038a4d"
+
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "instascrapper-data"

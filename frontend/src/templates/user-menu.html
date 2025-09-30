@@ -1,0 +1,29 @@
+<div id="userMenu" data-component-name="UserMenu" class="fixed z-[9999] bg-neutral-800 rounded-xl border border-neutral-700 shadow-lg p-2 min-w-48 max-h-80 overflow-y-auto hidden touch-manipulation">
+  <div data-component-name="UserMenuInfo" class="px-3 py-2 border-b border-neutral-700 mb-2">
+    <p id="userMenuName" data-component-name="UserMenuName" class="font-medium text-white text-sm">Username</p>
+    <p id="userMenuEmail" data-component-name="UserMenuEmail" class="text-neutral-400 text-xs">email@example.com</p>
+  </div>
+  
+  <button id="userMenuSessions" data-component-name="UserMenuSessionsButton" class="w-full text-left px-3 py-3 text-sm text-neutral-300 hover:bg-neutral-700 active:bg-neutral-600 rounded-lg flex items-center gap-2 touch-manipulation min-h-[44px]">
+    <i data-lucide="layers" class="w-4 h-4"></i>
+    Sessions
+  </button>
+  
+  <button id="userMenuConsole" data-component-name="UserMenuConsoleButton" class="w-full text-left px-3 py-3 text-sm text-neutral-300 hover:bg-neutral-700 active:bg-neutral-600 rounded-lg flex items-center gap-2 touch-manipulation min-h-[44px]">
+    <i data-lucide="terminal" class="w-4 h-4"></i>
+    <span data-i18n="userMenu.console">Console</span>
+  </button>
+  
+  <button id="userMenuProfile" data-component-name="UserMenuProfileButton" class="w-full text-left px-3 py-3 text-sm text-neutral-300 hover:bg-neutral-700 active:bg-neutral-600 rounded-lg flex items-center gap-2 touch-manipulation min-h-[44px]">
+    <i data-lucide="settings" class="w-4 h-4"></i>
+    <span data-i18n="userMenu.settings">Settings</span>
+  </button>
+  
+  <hr class="border-neutral-700 my-2">
+  
+  <button id="userMenuLogout" data-component-name="UserMenuLogoutButton" class="w-full text-left px-3 py-3 text-sm text-red-400 hover:bg-neutral-700 active:bg-neutral-600 rounded-lg flex items-center gap-2 touch-manipulation min-h-[44px]">
+    <i data-lucide="log-out" class="w-4 h-4"></i>
+    <span data-i18n="userMenu.logout">Sign out</span>
+  </button>
+</div>
+

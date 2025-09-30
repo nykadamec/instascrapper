@@ -1,0 +1,231 @@
+{
+  "app": {
+    "name": "Insta Scraper",
+    "footer": {
+      "noSession": "No Session",
+      "version": "Version {{version}}"
+    }
+  },
+  "search": {
+    "placeholder": "Paste Instagram URL here...",
+    "clear": "Clear input",
+    "paste": "Paste from clipboard",
+    "start": "Start scraping"
+  },
+  "tabs": {
+    "posts": "Posts",
+    "history": "History",
+    "saved": "Saved",
+    "profiles": "Profiles",
+    "export": "Export"
+  },
+  "states": {
+    "loadingTitle": "Downloading...",
+    "loadingMsg": "Processing Instagram post",
+    "emptyPostsTitle": "No posts yet",
+    "emptyPostsMsg": "Search for an Instagram user or hashtag to get started"
+  },
+  "history": {
+    "loadingTitle": "Loading history...",
+    "loadingMsg": "Fetching recent searches",
+    "recent": "Recent searches",
+    "reload": "Reload",
+    "viewGrouped": "Grouped",
+    "viewAll": "All images",
+    "clearAll": "Clear All",
+    "emptyTitle": "No search history",
+    "emptyMsg": "Your downloaded posts will appear here",
+    "deleteTitle": "Delete history",
+    "deleteMsg": "Are you sure you want to clear all search history?",
+    "deleteOk": "Delete",
+    "deleteCancel": "Cancel",
+    "deleteItemTitle": "Remove from history",
+    "deleteItemMsg": "Are you sure you want to remove this item from history?"
+  },
+  "saved": {
+    "emptyTitle": "No saved posts",
+    "emptyMsg": "Save posts by clicking the bookmark icon on any post",
+    "alt": "Saved Instagram post",
+    "remove": "Remove from saved"
+  },
+  "confirm": {
+    "title": "Confirmation",
+    "message": "Are you sure you want to continue?",
+    "ok": "Delete",
+    "cancel": "Cancel"
+  },
+  "auth": {
+    "login": "Sign in",
+    "logout": "Sign out",
+    "loginTitle": "Login",
+    "registerTitle": "Register",
+    "switchToRegister": "Don't have an account? Register here",
+    "switchToLogin": "Already have an account? Sign in here",
+    "loginSuccess": "Login successful!",
+    "registerSuccess": "Registration successful!",
+    "logoutSuccess": "Signed out successfully",
+    "rememberMe": "Remember me",
+    "usernameOrEmailLabel": "Username or email",
+    "usernameOrEmailPlaceholder": "username or email@example.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "••••••••",
+    "register": {
+      "usernameLabel": "Username",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "confirmPasswordLabel": "Confirm password",
+      "usernamePlaceholder": "username",
+      "emailPlaceholder": "email@example.com",
+      "passwordPlaceholder": "••••••••",
+      "confirmPasswordPlaceholder": "••••••••"
+    },
+    "errors": {
+      "allFieldsRequired": "All fields are required",
+      "passwordsMismatch": "Passwords do not match",
+      "passwordTooShort": "Password must be at least 6 characters",
+      "loginError": "Login error",
+      "registerError": "Registration error"
+    }
+  },
+  "console": {
+    "title": "Console",
+    "show": "Show",
+    "hide": "Hide",
+    "showConsole": "Show Console",
+    "hideConsole": "Hide Console",
+    "all": "All",
+    "outputPlaceholder": "Console output will appear here..."
+  },
+  "common": {
+    "clear": "Clear"
+  },
+  "modal": {
+    "instagramImage": "Instagram Image",
+    "base64": "Base64 Image",
+    "loadingInfo": "Loading image info...",
+    "share": {
+      "title": "Save Photo to Gallery",
+      "text": "Instagram image - save to your photo gallery",
+      "fallbackText": "Instagram image",
+      "done": "Share completed - save to photo gallery!",
+      "doneFallback": "Share completed.",
+      "manual": "Sharing is not supported in this browser"
+    },
+    "download": {
+      "success": "Image downloaded successfully!",
+      "fail": "Download failed. Please try again."
+    },
+    "save": {
+      "already": "Post is already saved!",
+      "success": "Post saved successfully!",
+      "fail": "Failed to save post",
+      "tooltip": {
+        "saved": "Post already saved",
+        "save": "Save post"
+      }
+    },
+    "counter": "{{current}} / {{total}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "save": "Save changes",
+    "reset": "Reset",
+    "appearance": "Appearance",
+    "theme": "App theme",
+    "dark": "Dark",
+    "light": "Light",
+    "auto": "Auto",
+    "language": "Interface language",
+    "notifications": "Notifications",
+    "notificationsHelp": "Receive updates",
+    "autoDownload": "Auto download",
+    "autoDownloadHelp": "Download images after scraping",
+    "autosave": "Auto save",
+    "autosaveHelp": "Save changes automatically",
+    "preferencesTitle": "Preferences",
+    "storage": "Storage",
+    "maxHistory": "Maximum history items",
+    "maxSaved": "Maximum saved posts",
+    "saveHistory": "Save history",
+    "saveHistoryHelp": "Keep history of downloaded posts",
+    "fastMode": "Fast mode",
+    "fastModeHelp": "Automatically start scraping after a valid URL is entered",
+    "imageQuality": "Image quality",
+    "quality": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "tabs": {
+      "general": "General",
+      "account": "Account",
+      "api": "API"
+    },
+    "account": {
+      "changeEmail": "Change email",
+      "emailPlaceholder": "new@email.com",
+      "saveEmail": "Save email",
+      "changePassword": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmNewPassword": "Confirm new password",
+      "savePassword": "Save password",
+      "deleteAccount": "Delete account",
+      "confirmPassword": "Confirm password",
+      "deleteAccountBtn": "Delete account"
+    },
+    "api": {
+      "useCustomToken": "Use custom Apify API token",
+      "advancedNote": "Advanced: override default server token",
+      "tokenPlaceholder": "Apify API token",
+      "saveApiSettings": "Save API settings",
+      "tokenInfo": "The token will be saved among user settings. For full functionality the backend must support per-request token override."
+    }
+  },
+  "onboarding": {
+    "title": "Welcome! Quick tips:",
+    "tipPaste": "Paste URL: click the clipboard icon to paste, or type URL manually.",
+    "tipValid": "Valid address: use a link like https://www.instagram.com/(p|reel|tv)/CODE/.",
+    "tipDownload": "Downloading: after pressing Play the images appear in the grid; in fullscreen swipe left/right, swipe up to close.",
+    "dismiss": "Got it",
+    "dismissTooltip": "Don't show again",
+    "next": "Next",
+    "skip": "Skip",
+    "short": "Paste a valid Instagram URL and press Play. Use fullscreen to swipe through images; swipe up to close."
+  },
+  "userMenu": {
+    "sessions": "Sessions",
+    "console": "Console",
+    "settings": "Settings",
+    "logout": "Sign out"
+  },
+  "settingsMessages": {
+    "enterApifyToken": "Enter a valid Apify token",
+    "apiSaveFailed": "Saving API settings failed",
+    "enterEmail": "Enter email",
+    "emailUpdated": "Email has been updated",
+    "emailUpdateFailed": "Email update failed",
+    "passwordFieldsRequired": "Fill all fields to change password",
+    "passwordMismatch": "New password and confirmation do not match",
+    "passwordChanged": "Password changed",
+    "passwordChangeFailed": "Password change failed",
+    "enterPasswordToDelete": "Enter password to delete account",
+    "confirmDelete": "Are you sure you want to delete your account? This action cannot be undone.",
+    "accountDeleted": "Account was deleted",
+    "accountDeleteFailed": "Account deletion failed",
+    "saveSuccess": "Settings saved successfully!",
+    "saveFailed": "Failed to save settings"
+  },
+  "clipboard": {
+    "title": "Instagram URL detected",
+    "message": "We found an Instagram URL in your clipboard. Would you like to automatically paste it and start downloading?",
+    "ignore": "Ignore",
+    "autoStart": "Auto start",
+    "urlInserted": "Instagram URL inserted from clipboard",
+    "invalidUrl": "Invalid Instagram URL in clipboard",
+    "clipboardError": "Error reading clipboard"
+  }
+}
+
+
+

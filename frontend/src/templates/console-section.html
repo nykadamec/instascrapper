@@ -1,0 +1,20 @@
+<div id="consoleSection" data-component-name="ConsoleSection" class="mt-6 bg-neutral-900 rounded-2xl p-4 hidden">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="text-white font-semibold flex items-center gap-2">
+      <span data-i18n="console.title">Console</span>
+    </h3>
+    <button id="consoleToggle" data-component-name="ConsoleToggle" class="text-neutral-400 hover:text-white text-sm">
+      <span id="consoleToggleText" data-component-name="ConsoleToggleText" data-i18n="console.show">Show</span>
+    </button>
+  </div>
+  
+  <div id="consoleContent" data-component-name="ConsoleContent" class="console-content bg-neutral-950 rounded-lg p-3 max-h-48 overflow-y-auto font-mono" style="font-size: 11px;">
+    <div class="text-neutral-400" data-component-name="ConsoleOutputPlaceholder" data-i18n="console.outputPlaceholder">Console output will appear here...</div>
+  </div>
+  
+  <div class="flex items-center gap-2 mt-3">
+    <button id="consoleClear" data-component-name="ConsoleClear" class="text-neutral-400 hover:text-white text-xs px-2 py-1 rounded bg-neutral-800" data-i18n="common.clear">Clear</button>
+    <button id="consoleFilter" data-component-name="ConsoleFilter" class="text-neutral-400 hover:text-white text-xs px-2 py-1 rounded bg-neutral-800" data-i18n="console.all">All</button>
+  </div>
+</div>
+

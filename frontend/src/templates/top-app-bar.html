@@ -1,0 +1,67 @@
+  <div data-component-name="TopAppBar" class="sticky top-0 z-50 -mx-3 bg-neutral-950/80 backdrop-blur">
+  <div data-component-name="TopBarContent" class="flex items-center justify-between px-3 py-3">
+    <div class="flex items-center gap-2">
+      <span href="/" class="text-base font-semibold tracking-tight text-gradient" data-component-name="AppName" data-i18n="app.name">Insta Scraper</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <!-- Auth Button -->
+      <button id="authBtn" data-component-name="AuthButton" class="rounded-xl px-3 py-2 text-sm hover:bg-neutral-800 transition-colors" data-i18n-attr="title:auth.login">
+        <i data-lucide="user" class="w-4 h-4 inline mr-1"></i>
+        <span id="authBtnText" data-component-name="AuthButtonText" data-i18n="auth.login">Sign in</span>
+      </button>
+      <button id="themeToggle" data-component-name="ThemeToggle" class="rounded-xl p-2 hover:bg-neutral-800 transition-colors" title="Toggle theme">
+        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+      </button>
+    </div>
+  </div>
+  <!-- Search Row -->
+  <div data-component-name="SearchContainer" class="px-3 pb-3">
+    <div data-component-name="SearchInputContainer" class="flex-1 relative">
+      <input
+        id="searchInput"
+        data-component-name="SearchInput"
+        type="url"
+        placeholder="Paste Instagram URL here..."
+        class="pl-3 h-11 w-full rounded-2xl bg-neutral-900 border border-neutral-800 focus:ring focus:ring-neutral-600 focus:outline-none text-sm text-neutral-50 placeholder-neutral-400 focus-visible transition-all duration-200"
+        aria-label="Instagram post URL"
+        aria-describedby="url-help"
+        name="searchUrl"
+        autocomplete="off"
+        inputmode="url"
+        autocapitalize="off"
+        autocorrect="off"
+        data-form-type="search"
+        spellcheck="false"
+        data-lpignore="true"
+        data-1p-ignore="true"
+        readonly
+        onfocus="this.removeAttribute('readonly');"
+        data-i18n-attr="placeholder:search.placeholder,aria-label:search.placeholder"
+      />
+      <div id="url-help" data-component-name="UrlHelp" class="sr-only">
+        Enter a valid Instagram post URL starting with https://www.instagram.com/p/
+      </div>
+      <div id="url-validation" data-component-name="UrlValidation" class="absolute left-3 top-1/2 -translate-y-1/2 hidden">
+        <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i>
+      </div>
+      <div id="url-error" data-component-name="UrlError" class="absolute left-3 top-1/2 -translate-y-1/2 hidden">
+        <i data-lucide="alert-circle" class="w-4 h-4 text-red-500"></i>
+      </div>
+      <div data-component-name="SearchActionButtons" class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center glass-container rounded-xl backdrop-blur-md" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05)); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);">
+        <div id="clearBtn" data-component-name="ClearButton" class="glass-button h-7 px-2 text-xs rounded-l-xl hover:bg-white/20 transition-all duration-300 flex items-center justify-center group" style="opacity: 0; visibility: hidden; display: none;" data-i18n-attr="title:search.clear" title="Clear input">
+          <i data-lucide="x" class="w-3 h-3 flex-shrink-0 ml-1 group-hover:scale-105 transition-transform duration-200"></i>
+        </div>
+        <div id="clearSeparator" data-component-name="ClearSeparator" class="w-px h-4 bg-gradient-to-b from-transparent via-white/30 to-transparent hidden"></div>
+        <button id="pasteBtn" data-component-name="PasteButton" class="glass-button h-7 px-2 text-xs hover:bg-white/20 transition-all duration-300 group" data-i18n-attr="title:search.paste" title="Paste from clipboard">
+          <i data-lucide="clipboard" class="w-3 h-3 group-hover:scale-105 transition-transform duration-200"></i>
+        </button>
+        <div id="pasteSeparator" class="w-px h-4 bg-gradient-to-b from-transparent via-white/30 to-transparent hidden"></div>
+        <button id="startBtn" data-component-name="StartButton" class="glass-button h-7 px-2 text-xs rounded-r-xl hover:bg-white/20 transition-all duration-300 flex items-center justify-center group" data-i18n-attr="title:search.start" title="Start scraping">
+          <i data-lucide="play" class="w-3 h-3 group-hover:scale-105 transition-transform duration-200"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

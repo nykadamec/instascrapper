@@ -1,0 +1,82 @@
+<!-- Loading State -->
+<div id="loadingState" data-component-name="LoadingState" class="hidden text-center py-12">
+  <div class="inline-flex items-center justify-center w-12 h-12 bg-neutral-800 rounded-full mb-4">
+    <div class="animate-spin w-6 h-6 border-2 border-neutral-600 border-t-blue-500 rounded-full"></div>
+  </div>
+  <h3 class="text-lg font-semibold text-center mb-2" data-i18n="states.loadingTitle">Downloading...</h3>
+  <p id="loadingMessage" data-component-name="LoadingMessage" class="text-neutral-400 text-center mb-6" data-i18n="states.loadingMsg">Processing Instagram post</p>
+
+  <!-- Progress Bar -->
+  <div id="progressContainer" data-component-name="ProgressContainer" class="max-w-xs mx-auto mb-6">
+    <div class="bg-neutral-700 rounded-full h-2 overflow-hidden">
+      <div id="progressBar" data-component-name="ProgressBar" class="bg-blue-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </div>
+
+  <!-- Posts Grid Skeleton -->
+  <div id="postsGridSkeleton" data-component-name="PostsGridSkeleton" class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
+    <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+      <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+    </div>
+    <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+      <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+    </div>
+    <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+      <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+    </div>
+    <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+      <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+    </div>
+    <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+      <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+    </div>
+    <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+      <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Posts Grid Skeleton (unused) -->
+<div id="postsGridSkeletonOld" data-component-name="PostsGridSkeleton" class="hidden grid grid-cols-3 gap-1.5">
+  <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+    <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+  </div>
+  <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+    <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+  </div>
+  <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+    <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+  </div>
+  <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+    <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+  </div>
+  <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+    <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+  </div>
+  <div class="aspect-square bg-neutral-800 rounded-lg overflow-hidden">
+    <div class="w-full h-full bg-gradient-to-r from-neutral-800 via-neutral-700 to-neutral-800 bg-[length:200%_100%] animate-pulse"></div>
+  </div>
+</div>
+
+<!-- Error State -->
+<div id="errorState" data-component-name="ErrorState" class="hidden bg-red-900/20 border border-red-800 rounded-2xl p-4 mb-4">
+  <div class="flex items-center gap-3 text-red-200">
+    <span class="text-xl">❌</span>
+    <div>
+      <h3 class="font-semibold">Error</h3>
+      <p id="errorMessage" data-component-name="ErrorMessage" class="text-sm"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Posts Grid -->
+<div id="postsGrid" data-component-name="PostsGrid" class="grid grid-cols-3 gap-1.5"></div>
+
+<!-- Empty State -->
+<div id="emptyState" data-component-name="EmptyState" class="text-center py-12">
+  <div class="text-4xl mb-4">📱</div>
+  <h3 class="text-lg font-semibold text-white mb-2" data-i18n="states.emptyPostsTitle">No posts yet</h3>
+  <p class="text-neutral-400 text-sm" data-i18n="states.emptyPostsMsg">Search for an Instagram user or hashtag to get started</p>
+  
+</div>
+

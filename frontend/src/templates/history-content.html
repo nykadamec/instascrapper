@@ -1,0 +1,52 @@
+<!-- History Loading State -->
+<div id="historyLoadingState" data-component-name="HistoryLoadingState" class="hidden text-center py-12">
+  <div class="inline-flex items-center justify-center w-12 h-12 bg-neutral-800 rounded-full mb-4">
+    <div class="animate-spin w-6 h-6 border-2 border-neutral-600 border-t-blue-500 rounded-full"></div>
+  </div>
+  <h3 class="text-lg font-semibold text-center mb-2" data-i18n="history.loadingTitle">Loading history...</h3>
+  <p id="historyLoadingMessage" data-component-name="HistoryLoadingMessage" class="text-neutral-400 text-center mb-4" data-i18n="history.loadingMsg">Fetching recent searches</p>
+  
+  <!-- Progress percentage -->
+  <p id="historyProgressPercent" data-component-name="HistoryProgressPercent" class="text-white text-sm font-medium mb-2">0%</p>
+  
+  <!-- Estimated time -->
+  <p id="historyEstimatedTime" data-component-name="HistoryEstimatedTime" class="text-neutral-400 text-xs mb-4">Estimated time: calculating...</p>
+  
+  <!-- Progress bar -->
+  <div class="bg-neutral-700 rounded-full h-2 max-w-xs mx-auto mb-2">
+    <div id="historyProgressBar" data-component-name="HistoryProgressBar" class="bg-gradient-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+  </div>
+</div>
+
+<!-- History Controls -->
+<div data-component-name="HistoryControls" class="flex items-center justify-between mb-4">
+  <div data-component-name="HistoryControlsLeft" class="flex items-center gap-2">
+    <button id="toggleHistoryColsBtn" data-component-name="ToggleHistoryColsButton" class="history-btn btn-click-effect flex items-center justify-center gap-1 text-xs text-neutral-300 hover:text-white px-2 py-1 rounded-lg hover:bg-neutral-700/40 transition-colors" title="Toggle 2/3/4 columns">
+      <i data-lucide="grid" class="w-3 h-3 btn-icon"></i>
+      <span class="btn-text" data-component-name="ToggleHistoryColsLabel">3</span>
+    </button>
+  </div>
+  <div data-component-name="HistoryControlsRight" class="flex items-center gap-2">
+    <button id="toggleHistoryViewBtn" data-component-name="ToggleHistoryViewButton" class="history-btn btn-click-effect flex items-center justify-center gap-1 text-xs text-blue-400 hover:text-blue-300 px-2 py-1 rounded-lg hover:bg-blue-900/20 transition-colors">
+      <i data-lucide="layers" class="w-3 h-3 btn-icon"></i>
+      <span class="btn-text" data-component-name="ToggleHistoryViewButtonText" data-i18n="history.viewGrouped">Grouped</span>
+    </button>
+    <button id="clearHistoryBtn" data-component-name="ClearHistoryButton" class="history-btn btn-click-effect flex items-center justify-center gap-1 text-xs text-red-400 hover:text-red-300 px-2 py-1 rounded-lg hover:bg-red-900/20 transition-colors">
+      <i data-lucide="trash-2" class="w-3 h-3 btn-icon"></i>
+      <span class="btn-text" data-component-name="ClearHistoryButtonText" data-i18n="history.clearAll">Clear All</span>
+    </button>
+  </div>
+</div>
+
+<!-- History Grid -->
+<div id="historyGrid" data-component-name="HistoryGrid" class="grid grid-cols-3 gap-1.5">
+  <!-- History items will be dynamically added here -->
+</div>
+
+<!-- Empty History State -->
+<div id="emptyHistoryState" data-component-name="EmptyHistoryState" class="text-center py-12">
+  <div class="text-4xl mb-4">🕒</div>
+  <h3 class="text-lg font-semibold text-white mb-2" data-i18n="history.emptyTitle">No search history</h3>
+  <p class="text-neutral-400 text-sm" data-i18n="history.emptyMsg">Your downloaded posts will appear here</p>
+</div>
+

@@ -1,0 +1,25 @@
+{
+  "name": "instagram-downloader-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for Instagram post scraper application",
+  "main": "src/modules/app.js",
+  "scripts": {
+    "dev": "http-server public -p 3001 --cors",
+    "build": "echo 'Frontend build process - copy files to dist'",
+    "serve": "http-server public -p 3001 --cors",
+    "test": "echo \"Running frontend tests...\" && exit 0"
+  },
+  "keywords": [
+    "instagram",
+    "downloader",
+    "frontend",
+    "vanilla-js",
+    "web"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "concurrently": "^8.2.2"
+  }
+}

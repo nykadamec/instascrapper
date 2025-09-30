@@ -1,0 +1,20 @@
+<div id="confirmModal" data-component-name="ConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+  <div id="confirmModalContent" data-component-name="ConfirmModalContent" class="bg-neutral-900 rounded-2xl p-5 w-full max-w-sm mx-4 border border-neutral-700">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-9 h-9 rounded-xl bg-red-500/20 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400"></i>
+      </div>
+      <h3 id="confirmTitle" data-component-name="ConfirmTitle" class="text-base font-semibold text-white" data-i18n="confirm.title">Confirmation</h3>
+    </div>
+    <p id="confirmMessage" data-component-name="ConfirmMessage" class="text-sm text-neutral-300 mb-5" data-i18n="confirm.message">Are you sure you want to continue?</p>
+    <div class="flex items-center justify-end gap-2">
+      <button id="confirmCancelBtn" data-component-name="ConfirmCancelButton" class="px-4 py-2 rounded-xl text-sm bg-neutral-800 hover:bg-neutral-700 text-neutral-200" data-i18n="confirm.cancel">Cancel</button>
+      <button id="confirmOkBtn" data-component-name="ConfirmOkButton" class="px-4 py-2 rounded-xl text-sm bg-red-600 hover:bg-red-700 text-white flex items-center gap-2">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+        <span id="confirmOkText" data-component-name="ConfirmOkText" data-i18n="confirm.ok">Delete</span>
+      </button>
+    </div>
+  </div>
+  
+</div>
+

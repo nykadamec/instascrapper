@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Instagram Scraper UI</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="/src/js/modules/i18n.js"></script>
+  <script src="/src/js/console.js"></script>
+  <script src="/src/js/auth.js"></script>
+
+  <!-- Load UI modules first -->
+  <script src="/src/js/modules/UIElementsManager.js"></script>
+  <script src="/src/js/modules/UIThemeManager.js"></script>
+  <script src="/src/js/modules/UIToastManager.js"></script>
+  <script src="/src/js/modules/UIProgressManager.js"></script>
+  <script src="/src/js/modules/UIDragDropManager.js"></script>
+  <script src="/src/js/modules/UIEventManager.js"></script>
+  <script src="/src/js/modules/UIManager.js"></script>
+  <script src="/src/js/modules/SessionManager.js"></script>
+  <script src="/src/js/modules/ModalManager.js"></script>
+  <script src="/src/js/modules/ScrapingManager.js"></script>
+  <script src="/src/js/modules/ClipboardDetector.js"></script>
+  <script src="/src/js/modules/HistoryManager.js"></script>
+  <script src="/src/js/modules/FrontendScraper.js"></script>
+  <script src="/src/js/modules/SavedPostsManager.js"></script>
+  <script src="/src/js/modules/UserSettingsManager.js"></script>
+  <script src="/src/js/modules/TabManager.js"></script>
+
+  <!-- Main app script -->
+  <script src="/src/js/app.js"></script>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+    // Simple console wrapper to avoid conflicts
+    window.ConsoleManager = {
+      log: (message) => console.log(`[LOG] ${new Date().toLocaleTimeString()}: ${message}`),
+      info: (message) => console.info(`[INFO] ${new Date().toLocaleTimeString()}: ${message}`),
+      warn: (message) => console.warn(`[WARN] ${new Date().toLocaleTimeString()}: ${message}`),
+      error: (message) => console.error(`[ERROR] ${new Date().toLocaleTimeString()}: ${message}`),
+      debug: (message) => console.debug(`[DEBUG] ${new Date().toLocaleTimeString()}: ${message}`)
+    };
+  </script>
+  <style>
+    :root {
+      --app-height: 100vh;
+      --bottom-offset: 0px;
+    }
+
+    @supports (min-height: 100dvh) {
+      :root {
+        --app-height: 100dvh;
+      }
+    }
+
+    body,
+    #appRoot {
+      min-height: var(--app-height);
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #historyGrid .delete-history-btn { opacity: 0 !important; pointer-events: none !important; display: none !important; }
+    }
+
+    /* Glassmorphism message bubble styles - subtle but glass-like */
+    .glass-message-bubble {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.15),
+        0 2px 8px rgba(255, 255, 255, 0.05) inset;
+      max-width: 28rem; /* 448px max width on desktop */
+      width: fit-content;
+      min-width: 200px;
+    }
+
+    .glass-message-bubble::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: -1px;
+      right: -1px;
+      bottom: -1px;
+      background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.08),
+        rgba(255, 255, 255, 0.02),
+        rgba(255, 255, 255, 0.05)
+      );
+      border-radius: inherit;
+      z-index: -1;
+    }
+
+    /* Enhanced glass effect for dark theme */
+    .dark .glass-message-bubble {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.2),
+        0 2px 8px rgba(255, 255, 255, 0.03) inset;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+      .glass-message-bubble {
+        left: 1rem !important;
+        right: 1rem !important;
+        transform: none !important;
+        width: calc(100vw - 2rem) !important;
+        max-width: calc(100vw - 2rem) !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .glass-message-bubble {
+        left: 0.75rem !important;
+        right: 0.75rem !important;
+        width: calc(100vw - 1.5rem) !important;
+        max-width: calc(100vw - 1.5rem) !important;
+      }
+    }
+
+  </style>
+</head>
+  <body class="bg-neutral-950 text-neutral-50">
+  <div id="appRoot" class="mx-auto max-w-md px-3" style="padding-bottom: 80px;"></div>
+  </body>
+</html>
+
+
