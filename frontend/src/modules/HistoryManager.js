@@ -1016,7 +1016,7 @@ class HistoryManager {
     this.updateHistoryGridColsUi();
 
     // Use virtual scrolling for better performance
-    if (this.historyItems.length > 20) {
+    if (this.historyItems.length > 50) {
       this.initializeVirtualScrolling();
       this.updateVisibleItems();
     } else {
