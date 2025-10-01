@@ -4,6 +4,9 @@ const fs = require('fs').promises;
 const path = require('path');
 const logger = require('../utils/logger');
 const httpClient = require('../utils/httpClient');
+const imageDownloader = require('../utils/imageDownloader');
+const r2Utils = require('../utils/r2Utils');
+const cloudflareUtils = require('../utils/cloudflare');
 const { ValidationError, ConfigurationError, ExternalServiceError } = require('../middleware/errorHandler');
 
 class ApifyService {
@@ -592,7 +595,7 @@ class ApifyService {
   }
 
   /**
-   * Scrape and download images to filesystem
+   * Scrape and download images to R2 storage (with base64 conversion for CORS)
    */
   async scrapeAndDownloadImages(postUrl, userId = 'default', requestId = null) {
     if (!requestId) {
@@ -608,228 +611,129 @@ class ApifyService {
 
     try {
       const scrapeResult = await this.scrapeInstagramPost(postUrl);
+
+      // Extract post code from URL for grouping
       const postCode = this.extractPostCode(postUrl);
-
-      logger.info(`Starting image downloads for ${scrapeResult.results.length} results`);
-
-      const downloadDir = path.join(__dirname, '..', 'data', userId, 'download');
-      await fs.mkdir(downloadDir, { recursive: true });
-
-      const downloadStats = {
-        total: 0,
-        successful: 0,
-        failed: 0,
-        cached: 0,
-        failedUrls: []
-      };
-
-      const downloadedResults = await Promise.all(
-        scrapeResult.results.map(async (result) => {
-          const downloadedItem = { ...result };
-          // Použijeme originalIndex z výsledku nebo nastavíme výchozí hodnotu
-          let imageIndex = result.originalIndex !== undefined ? result.originalIndex : 0;
-
-          // Download main image
-          if (result.url) {
-            downloadStats.total++;
-            const downloadResult = await this.downloadImage(result.url, userId, postCode, imageIndex, downloadDir);
-            if (downloadResult.success) {
-              downloadedItem.localPath = downloadResult.filePath;
-              downloadedItem.publicPath = downloadResult.publicPath;
-              downloadedItem.fileSize = downloadResult.fileSize;
-              downloadStats.successful++;
-              if (downloadResult.cached) {
-                downloadStats.cached++;
-              }
-            } else {
-              downloadedItem.localPath = null;
-              downloadedItem.publicPath = null;
-              downloadStats.failed++;
-              downloadStats.failedUrls.push(result.url);
-            }
-            imageIndex++;
-          }
-
-          // Download child posts
-          if (result.childPosts && result.childPosts.length > 0) {
-            downloadedItem.childPosts = await Promise.all(
-              result.childPosts.map(async (child, childIndex) => {
-                const downloadedChild = { ...child };
-                if (child.url) {
-                  downloadStats.total++;
-                  // Pro child posty použijeme správný index
-                  const childImageIndex = imageIndex + childIndex;
-                  const childDownloadResult = await this.downloadImage(child.url, userId, postCode, childImageIndex, downloadDir);
-                  if (childDownloadResult.success) {
-                    downloadedChild.localPath = childDownloadResult.filePath;
-                    downloadedChild.publicPath = childDownloadResult.publicPath;
-                    downloadedChild.fileSize = childDownloadResult.fileSize;
-                    downloadStats.successful++;
-                    if (childDownloadResult.cached) {
-                      downloadStats.cached++;
-                    }
-                  } else {
-                    downloadedChild.localPath = null;
-                    downloadedChild.publicPath = null;
-                    downloadStats.failed++;
-                    downloadStats.failedUrls.push(child.url);
-                  }
-                }
-                return downloadedChild;
-              })
-            );
-          }
-
-          return downloadedItem;
-        })
-      );
-
-      const downloadTime = Date.now() - scrapeResult.totalScrapeTime;
-      const totalTime = Date.now() - startTime;
-
-      logger.info(`Image downloads completed: ${downloadStats.successful}/${downloadStats.total} successful (${downloadStats.cached} cached)`, {
-        requestId,
-        totalTime,
-        userId
-      });
-
-      const finalResult = {
-        ...scrapeResult,
-        results: downloadedResults,
-        downloadStats: downloadStats,
-        downloadTime: downloadTime
-      };
-
-      logger.requestSuccess(requestId, {
-        processingTime: totalTime,
-        resultsCount: downloadedResults.length,
-        downloadStats
-      });
-
-      logger.processSummaryComplete(requestId, 'APIFY_SCRAPE_DOWNLOAD', {
-        total: downloadStats.total,
-        successful: downloadStats.successful,
-        failed: downloadStats.failed,
-        cached: downloadStats.cached
-      }, totalTime);
-
-      return {
-        success: true,
-        data: finalResult,
-        logId: requestId,
-        processingTime: totalTime
-      };
-    } catch (error) {
-      logger.processSummaryError(requestId, 'APIFY_SCRAPE_DOWNLOAD', error.message, {});
-      logger.requestError(requestId, error);
-      throw this.handleApifyError(error);
-    }
-  }
-
-  /**
-   * Scrape, convert to base64 and save images to filesystem
-   */
-  async scrapeAndProcessImages(postUrl, userId = 'default', requestId = null) {
-    if (!requestId) {
-      requestId = logger.generateRequestId();
-    }
-
-    if (!this.isAvailable()) {
-      throw new ConfigurationError('Apify API token not configured', 'APIFY_TOKEN');
-    }
-
-    logger.processSummaryStart(requestId, 'APIFY_SCRAPE_PROCESS');
-    const startTime = Date.now();
-
-    try {
-      const scrapeResult = await this.scrapeInstagramPost(postUrl);
-      const postCode = this.extractPostCode(postUrl);
+      if (!postCode) {
+        throw new ValidationError('Invalid Instagram URL format', 'url');
+      }
 
       logger.info(`Starting image processing for ${scrapeResult.results.length} results`);
 
       const processingStats = {
         total: 0,
         converted: 0,
-        saved: 0,
+        uploaded: 0,
+        cached: 0,
         failed: 0,
         failedUrls: []
       };
 
-      const processedResults = await Promise.all(
-        scrapeResult.results.map(async (result) => {
-          const processedItem = { ...result };
-          // Použijeme originalIndex z výsledku nebo nastavíme výchozí hodnotu
-          let imageIndex = result.originalIndex !== undefined ? result.originalIndex : 0;
+      // Group results by post code (from URL) to create single history items
+      const postGroups = new Map();
 
-          // Process main image
-          if (result.url) {
+      // All results belong to the same post, so we use the postCode from URL
+      const postGroup = {
+        shortcode: postCode,
+        url: postUrl,
+        caption: scrapeResult.results[0]?.caption || '',
+        timestamp: scrapeResult.results[0]?.timestamp,
+        images: []
+      };
+
+      // Add all results to the single post group
+      scrapeResult.results.forEach((result, index) => {
+        if (result.url) {
+          postGroup.images.push({
+            url: result.url,
+            type: result.type,
+            isMain: result.isMain,
+            originalIndex: index
+          });
+        }
+      });
+
+      postGroups.set(postCode, postGroup);
+
+      // Second pass: process each post group
+      const processedResults = await Promise.all(
+        Array.from(postGroups.values()).map(async (post) => {
+          const processedItem = {
+            shortcode: post.shortcode,
+            url: post.url,
+            caption: post.caption,
+            timestamp: post.timestamp,
+            images: []
+          };
+
+          // Process all images for this post
+          for (let imageIndex = 0; imageIndex < post.images.length; imageIndex++) {
+            const image = post.images[imageIndex];
             processingStats.total++;
-            const conversionResult = await this.convertUrlToBase64(result.url, { timeout: 15000 });
+
+            const conversionResult = await this.convertUrlToBase64(image.url, { timeout: 15000 });
+
             if (conversionResult.success) {
-              processedItem.base64Data = conversionResult.dataUrl;
               processingStats.converted++;
 
-              // Save to file
-              const downloadDir = path.join(__dirname, '..', 'data', userId, 'download', postCode);
-              const filename = `${imageIndex}.jpg`;
-              const filePath = path.join(downloadDir, filename);
-
-              const saveResult = await this.saveBase64ToFile(conversionResult.dataUrl, filePath);
-              if (saveResult.success) {
-                processedItem.localPath = saveResult.filePath;
-                processedItem.publicPath = `/api/downloads/${userId}/${postCode}_${filename}`;
-                processedItem.fileSize = saveResult.fileSize;
-                processingStats.saved++;
-              } else {
-                processingStats.failed++;
-                processingStats.failedUrls.push(result.url);
+              // Convert base64 to buffer for R2 upload
+              let imageData = conversionResult.dataUrl;
+              if (imageData.startsWith('data:')) {
+                imageData = imageData.split(',')[1];
               }
-            } else {
-              processedItem.base64Data = null;
-              processingStats.failed++;
-              processingStats.failedUrls.push(result.url);
-            }
-            imageIndex++;
-          }
+              const imageBuffer = Buffer.from(imageData, 'base64');
 
-          // Process child posts
-          if (result.childPosts && result.childPosts.length > 0) {
-            processedItem.childPosts = await Promise.all(
-              result.childPosts.map(async (child, childIndex) => {
-                const processedChild = { ...child };
-                if (child.url) {
-                  processingStats.total++;
-                  const childConversionResult = await this.convertUrlToBase64(child.url, { timeout: 15000 });
-                  if (childConversionResult.success) {
-                    processedChild.base64Data = childConversionResult.dataUrl;
-                    processingStats.converted++;
+              // Generate R2 key and URL using shortcode as postCode
+              const r2Key = cloudflareUtils.generateR2ImageKey(userId, post.shortcode, imageIndex);
+              const r2Url = cloudflareUtils.generateR2ImageUrl(userId, post.shortcode, imageIndex);
 
-                    // Save to file
-                    const downloadDir = path.join(__dirname, '..', 'data', userId, 'download', postCode);
-                    // Pro child posty použijeme správný index
-                    const childImageIndex = imageIndex + childIndex;
-                    const filename = `${childImageIndex}.jpg`;
-                    const filePath = path.join(downloadDir, filename);
+              // Check if already exists in R2
+              const exists = await r2Utils.imageExists(r2Key);
+              let cached = false;
 
-                    const saveResult = await this.saveBase64ToFile(childConversionResult.dataUrl, filePath);
-                    if (saveResult.success) {
-                      processedChild.localPath = saveResult.filePath;
-                      processedChild.publicPath = `/api/downloads/${userId}/${postCode}_${filename}`;
-                      processedChild.fileSize = saveResult.fileSize;
-                      processingStats.saved++;
-                    } else {
-                      processingStats.failed++;
-                      processingStats.failedUrls.push(child.url);
-                    }
-                  } else {
-                    processedChild.base64Data = null;
-                    processingStats.failed++;
-                    processingStats.failedUrls.push(child.url);
-                  }
+              if (!exists) {
+                const uploadSuccess = await r2Utils.uploadImage(imageBuffer, r2Key, {
+                  contentType: 'image/jpeg'
+                });
+
+                if (uploadSuccess) {
+                  processingStats.uploaded++;
+                  logger.debug(`Image uploaded to R2: ${r2Key}`);
+                } else {
+                  processingStats.failed++;
+                  processingStats.failedUrls.push(image.url);
+                  logger.error(`Failed to upload image to R2: ${r2Key}`);
                 }
-                return processedChild;
-              })
-            );
+              } else {
+                cached = true;
+                processingStats.cached++;
+                logger.debug(`Image already exists in R2: ${r2Key}`);
+              }
+
+              // Add processed image to the post
+              processedItem.images.push({
+                r2Key: r2Key,
+                r2Url: r2Url,
+                base64Data: conversionResult.dataUrl, // Keep base64 for frontend display
+                mimeType: conversionResult.contentType,
+                type: image.type,
+                url: image.url,
+                isMain: image.isMain,
+                cached: cached
+              });
+            } else {
+              processingStats.failed++;
+              processingStats.failedUrls.push(image.url);
+              logger.error(`Failed to convert image to base64: ${conversionResult.error}`);
+
+              // Add failed image
+              processedItem.images.push({
+                type: image.type,
+                url: image.url,
+                isMain: image.isMain,
+                error: conversionResult.error
+              });
+            }
           }
 
           return processedItem;
@@ -839,7 +743,7 @@ class ApifyService {
       const processingTime = Date.now() - scrapeResult.totalScrapeTime;
       const totalTime = Date.now() - startTime;
 
-      logger.info(`Image processing completed: ${processingStats.converted}/${processingStats.total} converted, ${processingStats.saved}/${processingStats.total} saved`, {
+      logger.info(`Image processing completed: ${processingStats.converted}/${processingStats.total} converted, ${processingStats.uploaded}/${processingStats.total} uploaded (${processingStats.cached} cached)`, {
         requestId,
         totalTime,
         userId
@@ -858,11 +762,12 @@ class ApifyService {
         processingStats
       });
 
-      logger.processSummaryComplete(requestId, 'APIFY_SCRAPE_PROCESS', {
+      logger.processSummaryComplete(requestId, 'APIFY_SCRAPE_DOWNLOAD', {
         total: processingStats.total,
         converted: processingStats.converted,
-        saved: processingStats.saved,
-        failed: processingStats.failed
+        uploaded: processingStats.uploaded,
+        failed: processingStats.failed,
+        cached: processingStats.cached
       }, totalTime);
 
       return {
@@ -872,10 +777,18 @@ class ApifyService {
         processingTime: totalTime
       };
     } catch (error) {
-      logger.processSummaryError(requestId, 'APIFY_SCRAPE_PROCESS', error.message, {});
+      logger.processSummaryError(requestId, 'APIFY_SCRAPE_DOWNLOAD', error.message, {});
       logger.requestError(requestId, error);
       throw this.handleApifyError(error);
     }
+  }
+
+  /**
+   * Scrape and download images to R2 storage (replacement for process mode)
+   */
+  async scrapeAndProcessImages(postUrl, userId = 'default', requestId = null) {
+    // Use the same logic as scrapeAndDownloadImages
+    return await this.scrapeAndDownloadImages(postUrl, userId, requestId);
   }
 
   /**

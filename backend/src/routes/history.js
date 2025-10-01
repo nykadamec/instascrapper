@@ -5,118 +5,31 @@ const logger = require('../utils/logger');
 const imageDownloader = require('../utils/imageDownloader');
 const cloudflareUtils = require('../utils/cloudflare');
 
-const router = express.Router();
-
-// GET /api/history - Načíst historii uživatele
-router.get('/', requireAuth(), async (req, res) => {
-  try {
-    const userId = req.user?.id;
-
-    if (!userId) {
-      return res.status(401).json({
-        success: false,
-        message: 'Uživatel není přihlášen'
-      });
-    }
-
-    const history = await d1Utils.getUserHistory(userId, 50);
-
-    // Převod images z JSON string na objekty a generování R2 URL
-    const processedHistory = history.map(item => {
-      const images = typeof item.images === 'string' ? JSON.parse(item.images) : item.images;
-      
-      // Extrakce post code z URL pro generování R2 URL
-      const postCode = imageDownloader.extractPostCodeFromUrl(item.url);
-      
-      // Přegenerování R2 URL pro všechny obrázky
-      const processedImages = Array.isArray(images) ? images.map((img, index) => {
-        // Pokud už má r2Url, použij ho
-        if (img.r2Url) {
-          // Odstraň localPath a ponechej jen r2Url
-          const { localPath, ...cleanImg } = img;
-          return cleanImg;
-        }
-        
-        // Vygeneruj R2 URL i pro staré položky
-        if (postCode) {
-          const r2Url = cloudflareUtils.generateR2ImageUrl(userId, postCode, index);
-          const r2Key = cloudflareUtils.generateR2ImageKey(userId, postCode, index);
-          
-          return {
-            caption: img.caption || '',
-            type: img.type || 'Image',
-            url: img.url || '',
-            r2Url: r2Url,
-            r2Key: r2Key
-          };
-        }
-        
-        // Fallback pro položky bez post code
-        const { localPath, ...cleanImg } = img;
-        return cleanImg;
-      }) : [];
-
-      return {
-        ...item,
-        images: processedImages
-      };
-    });
-
-    res.json({
-      success: true,
-      history: processedHistory,
-      count: processedHistory.length
-    });
-  } catch (error) {
-    logger.error('Error fetching history:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Chyba při načítání historie'
-    });
+class HistoryRoutes {
+  constructor() {
+    this.router = express.Router();
+    this.setupRoutes();
   }
-});
 
-// POST /api/history - Přidat položku do historie
-router.post('/', requireAuth(), async (req, res) => {
-  try {
-    const userId = req.user?.id;
-    const { url, username, caption, images } = req.body;
+  setupRoutes() {
+    // GET /api/history - Načíst historii uživatele
+    this.router.get('/', requireAuth(), this.getHistory.bind(this));
 
-    if (!userId) {
-      return res.status(401).json({
-        success: false,
-        message: 'Uživatel není přihlášen'
-      });
-    }
+    // POST /api/history - Přidat položku do historie
+    this.router.post('/', requireAuth(), this.addToHistory.bind(this));
 
-    if (!url || !images || !Array.isArray(images)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Chybí povinná data (url, images)'
-      });
-    }
+    // DELETE /api/history/:id - Smazat konkrétní položku z historie
+    this.router.delete('/:id', requireAuth(), this.deleteHistoryItem.bind(this));
 
-    // Kontrola existence duplicitního URL
-    const existingHistory = await d1Utils.getUserHistory(userId, 1000);
-    const duplicateExists = existingHistory.some(item =>
-      (typeof item.url === 'string' ? item.url : '') === url.trim()
-    );
+    // DELETE /api/history - Vymazat celou historii uživatele
+    this.router.delete('/', requireAuth(), this.clearHistory.bind(this));
+  }
 
-    if (duplicateExists) {
-      return res.json({
-        success: true,
-        message: 'URL již existuje v historii',
-        skipped: true
-      });
-    }
-
+  async processHistoryImages(images, userId, url) {
     // Extrakce post code z URL
     const postCode = imageDownloader.extractPostCodeFromUrl(url);
     if (!postCode) {
-      return res.status(400).json({
-        success: false,
-        message: 'Nelze extrahovat post code z URL'
-      });
+      throw new Error('Nelze extrahovat post code z URL');
     }
 
     // Stažení a upload obrázků do R2
@@ -154,17 +67,158 @@ router.post('/', requireAuth(), async (req, res) => {
       }
     }
 
-    // Vytvoření nové položky historie s R2 URL
-    const historyItem = {
-      id: Date.now().toString() + '-' + Math.random().toString(36).substr(2, 9),
-      userId: userId,
-      url: url.trim(),
-      username: username || 'Unknown',
-      caption: caption || '',
-      images: processedImages
-    };
+    return processedImages;
+  }
 
-    await d1Utils.addHistoryItem(historyItem);
+  async getHistory(req, res) {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: 'Uživatel není přihlášen'
+      });
+    }
+
+    const history = await d1Utils.getUserHistory(userId, 50);
+
+    // Převod images z JSON string na objekty a generování R2 URL
+    const processedHistory = history.map(item => {
+      const images = typeof item.images === 'string' ? JSON.parse(item.images) : item.images;
+      
+      // Extrakce post code z URL pro generování R2 URL
+      const postCode = imageDownloader.extractPostCodeFromUrl(item.url);
+      
+      // Přegenerování URL pro všechny obrázky (upřednostni base64 před R2)
+      const processedImages = Array.isArray(images) ? images.map((img, index) => {
+        // Pokud má base64Data, použij ji (nejlepší pro CORS-free zobrazení)
+        if (img.base64Data) {
+          return {
+            base64Data: img.base64Data,
+            mimeType: img.mimeType || 'image/jpeg',
+            caption: img.caption || '',
+            type: img.type || 'Image',
+            url: img.url || ''
+          };
+        }
+
+        // Pokud už má r2Url, použij ho
+        if (img.r2Url) {
+          // Odstraň localPath a ponechej jen r2Url
+          const { localPath, ...cleanImg } = img;
+          return cleanImg;
+        }
+
+        // Vygeneruj R2 URL i pro staré položky
+        if (postCode) {
+          const r2Url = cloudflareUtils.generateR2ImageUrl(userId, postCode, index);
+          const r2Key = cloudflareUtils.generateR2ImageKey(userId, postCode, index);
+
+          return {
+            caption: img.caption || '',
+            type: img.type || 'Image',
+            url: img.url || '',
+            r2Url: r2Url,
+            r2Key: r2Key
+          };
+        }
+
+        // Fallback pro položky bez post code
+        const { localPath, ...cleanImg } = img;
+        return cleanImg;
+      }) : [];
+
+      return {
+        ...item,
+        images: processedImages
+      };
+    });
+
+    res.json({
+      success: true,
+      history: processedHistory,
+      count: processedHistory.length
+    });
+  } catch (error) {
+    logger.error('Error fetching history:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Chyba při načítání historie'
+    });
+  }
+  }
+
+  async addToHistory(req, res) {
+  try {
+    const userId = req.user?.id;
+    const { url, username, caption, images } = req.body;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: 'Uživatel není přihlášen'
+      });
+    }
+
+    if (!url || !images || !Array.isArray(images)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Chybí povinná data (url, images)'
+      });
+    }
+
+    // Kontrola existence duplicitního URL
+    const existingHistory = await d1Utils.getUserHistory(userId, 1000);
+    const existingItem = existingHistory.find(item =>
+      (typeof item.url === 'string' ? item.url : '') === url.trim()
+    );
+
+    let processedImages = [];
+    let historyItem;
+
+    // Pokud už URL existuje, použijeme stávající obrázky nebo je updatujeme
+    if (existingItem) {
+      logger.info('URL již existuje v historii, kontroluji zda aktualizovat obrázky');
+      const existingImages = typeof existingItem.images === 'string' ? JSON.parse(existingItem.images) : existingItem.images;
+
+      // Pokud nemá obrázky nebo jsou prázdné, stáhneme nové
+      if (!existingImages || existingImages.length === 0) {
+        logger.info('Existující položka nemá obrázky, stahuji nové');
+        processedImages = await this.processHistoryImages(images, userId, url);
+      } else {
+        // Použijeme existující obrázky
+        processedImages = existingImages;
+        logger.info('Používám existující obrázky z historie');
+      }
+
+      // Update existující položky
+      await d1Utils.updateHistoryItem(existingItem.id, {
+        username: username || existingItem.username,
+        caption: caption || existingItem.caption,
+        images: processedImages
+      });
+
+      // Získáme updatovanou položku
+      historyItem = await d1Utils.selectOne('SELECT * FROM history WHERE id = ?', [existingItem.id]);
+      logger.info('Historie updatována pro existující URL');
+    } else {
+      // Nová položka - stáhneme obrázky
+      processedImages = await this.processHistoryImages(images, userId, url);
+
+      // Vytvoření nové položky historie
+      historyItem = {
+        id: Date.now().toString() + '-' + Math.random().toString(36).substr(2, 9),
+        userId: userId,
+        url: url.trim(),
+        username: username || 'Unknown',
+        caption: caption || '',
+        images: processedImages
+      };
+
+      await d1Utils.addHistoryItem(historyItem);
+      logger.info('Nová položka přidána do historie');
+    }
 
     // Získání aktuálního počtu položek
     const currentHistory = await d1Utils.getUserHistory(userId, 1000);
@@ -186,10 +240,11 @@ router.post('/', requireAuth(), async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Položka přidána do historie',
+      message: existingItem ? 'Položka updatována v historii' : 'Položka přidána do historie',
       item: historyItem,
       totalCount: totalCount,
-      uploadStats: {
+      updated: !!existingItem,
+      uploadStats: existingItem ? null : {
         total: images.length,
         uploaded: processedImages.filter(img => img.r2Url).length,
         cached: processedImages.filter(img => img.cached).length,
@@ -203,10 +258,9 @@ router.post('/', requireAuth(), async (req, res) => {
       message: 'Chyba při přidávání do historie'
     });
   }
-});
+  }
 
-// DELETE /api/history/:id - Smazat konkrétní položku z historie
-router.delete('/:id', requireAuth(), async (req, res) => {
+  async deleteHistoryItem(req, res) {
   try {
     const userId = req.user?.id;
     const itemId = req.params.id;
@@ -242,10 +296,9 @@ router.delete('/:id', requireAuth(), async (req, res) => {
       message: 'Chyba při odstraňování z historie'
     });
   }
-});
+  }
 
-// DELETE /api/history - Vymazat celou historii uživatele
-router.delete('/', requireAuth(), async (req, res) => {
+  async clearHistory(req, res) {
   try {
     const userId = req.user?.id;
 
@@ -276,6 +329,11 @@ router.delete('/', requireAuth(), async (req, res) => {
       message: 'Chyba při mazání historie'
     });
   }
-});
+  }
 
-module.exports = router;
+  getRouter() {
+    return this.router;
+  }
+}
+
+module.exports = new HistoryRoutes().getRouter();

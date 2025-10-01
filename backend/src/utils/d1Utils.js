@@ -301,6 +301,24 @@ class D1Utils {
   }
 
   /**
+   * Aktualizace položky v historii
+   * @param {string} itemId - ID položky
+   * @param {Object} updates - Data k aktualizaci
+   * @returns {Promise<Object>} Aktualizovaná položka
+   */
+  async updateHistoryItem(itemId, updates) {
+    const { username, caption, images } = updates;
+
+    await this.execute(
+      `UPDATE history SET username = ?, caption = ?, images = ?, searched_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [username || 'Unknown', caption || '', JSON.stringify(images), itemId]
+    );
+
+    logger.debug('Položka updatována v historii D1:', { itemId });
+    return await this.selectOne('SELECT * FROM history WHERE id = ?', [itemId]);
+  }
+
+  /**
    * Smazání položky z historie
    * @param {string} itemId - ID položky
    * @param {string} userId - ID uživatele

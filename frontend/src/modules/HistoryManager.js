@@ -1,5 +1,74 @@
-// History Manager
+// History Manager - Optimized
 // ============================================
+
+// Performance monitoring
+const PerformanceMetrics = {
+  renderTimes: [],
+  memoryUsage: [],
+  
+  recordRenderTime(duration) {
+    this.renderTimes.push(duration);
+    if (this.renderTimes.length > 10) this.renderTimes.shift();
+  },
+  
+  recordMemoryUsage() {
+    if (performance.memory) {
+      this.memoryUsage.push({
+        used: performance.memory.usedJSHeapSize,
+        total: performance.memory.totalJSHeapSize,
+        timestamp: Date.now()
+      });
+      if (this.memoryUsage.length > 5) this.memoryUsage.shift();
+    }
+  },
+  
+  getAverageRenderTime() {
+    return this.renderTimes.reduce((a, b) => a + b, 0) / this.renderTimes.length || 0;
+  }
+};
+
+// Optimized LRU Cache for history data
+class HistoryCache {
+  constructor(maxSize = 50, maxSizeBytes = 20 * 1024 * 1024) {
+    this.maxSize = maxSize;
+    this.maxSizeBytes = maxSizeBytes;
+    this.cache = new Map();
+    this.currentSizeBytes = 0;
+  }
+  
+  set(key, value) {
+    const size = this._estimateSize(value);
+    
+    // Remove old entries if needed
+    while (this.cache.size >= this.maxSize || this.currentSizeBytes + size > this.maxSizeBytes) {
+      const firstKey = this.cache.keys().next().value;
+      this.cache.delete(firstKey);
+    }
+    
+    this.cache.set(key, { value, size, timestamp: Date.now() });
+    this.currentSizeBytes += size;
+  }
+  
+  get(key) {
+    const item = this.cache.get(key);
+    if (item) {
+      // Move to end (LRU)
+      this.cache.delete(key);
+      this.cache.set(key, item);
+      return item.value;
+    }
+    return null;
+  }
+  
+  clear() {
+    this.cache.clear();
+    this.currentSizeBytes = 0;
+  }
+  
+  _estimateSize(value) {
+    return JSON.stringify(value).length * 2; // Rough estimate
+  }
+}
 
 class HistoryManager {
   constructor() {
@@ -14,6 +83,13 @@ class HistoryManager {
     this.cacheTimestamp = null;
     this.cacheExpiry = 5 * 60 * 1000; // 5 minutes cache
     this.isLoading = false;
+    
+    // New performance features
+    this.historyCache = new HistoryCache();
+    this.visibleItems = new Set(); // Track visible items for virtual scrolling
+    this.renderQueue = [];
+    this.isRendering = false;
+    this.abortController = null;
 
     // Set default R2 bucket name immediately (will be updated by loadConfig)
     if (window.CLOUDFLARE_R2_PUBLIC_BUCKET === undefined) {
@@ -43,9 +119,10 @@ class HistoryManager {
       this.historyViewMode = 'grouped';
     }
     
-    // Wait for DOM to be ready
+    // Enhanced DOM ready detection with performance monitoring
     const waitForTemplates = () => {
       this.initializeEventListeners();
+      this.initializePerformanceMonitoring();
       this.loadHistoryFromServerOptimized();
     };
 
@@ -67,23 +144,237 @@ class HistoryManager {
     } else {
       schedule();
     }
+    
+    // Cleanup on page unload
+    this.setupCleanupHandlers();
   }
 
   // Load configuration from server
   async loadConfig() {
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+    this.abortController = new AbortController();
+    
     try {
-      const response = await fetch('/config');
+      const response = await fetch('/config', {
+        signal: this.abortController.signal,
+        timeout: 5000
+      });
       const config = await response.json();
       window.CLOUDFLARE_R2_PUBLIC_BUCKET = config.CLOUDFLARE_R2_PUBLIC_BUCKET;
       window.CLOUDFLARE_ACCOUNT_ID = config.CLOUDFLARE_ACCOUNT_ID;
       window.CLOUDFLARE_R2_PUBLIC_ENDPOINT = config.CLOUDFLARE_R2_PUBLIC_ENDPOINT;
       console.log('Configuration loaded:', config);
     } catch (error) {
-      console.warn('Failed to load configuration, using defaults:', error);
+      if (error.name !== 'AbortError') {
+        console.warn('Failed to load configuration, using defaults:', error);
+      }
       window.CLOUDFLARE_R2_PUBLIC_BUCKET = 'instascrapper-data';
       window.CLOUDFLARE_ACCOUNT_ID = 'fc177d2153a86a2a5b3f91eef89da2bc';
       window.CLOUDFLARE_R2_PUBLIC_ENDPOINT = 'https://data.insta.adamec.pro';
     }
+  }
+
+  // New: Performance monitoring setup
+  initializePerformanceMonitoring() {
+    // Track memory usage every 30 seconds
+    setInterval(() => {
+      PerformanceMetrics.recordMemoryUsage();
+    }, 30000);
+    
+    // Cleanup old metrics
+    setInterval(() => {
+      if (this.historyCache.cache.size > this.maxHistoryItems * 1.5) {
+        this.cleanupCache();
+      }
+    }, 60000);
+  }
+
+  // New: Cleanup handlers for memory management
+  setupCleanupHandlers() {
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+      this.cleanup();
+    });
+    
+    // Cleanup when tab becomes inactive
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.pauseBackgroundTasks();
+      } else {
+        this.resumeBackgroundTasks();
+      }
+    });
+  }
+
+  // New: Cleanup method
+  cleanup() {
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+    this.historyCache.clear();
+    this.visibleItems.clear();
+    this.renderQueue = [];
+    
+    // Clean up event listeners
+    const historyGrid = document.getElementById('historyGrid');
+    if (historyGrid) {
+      historyGrid.removeEventListener('click', this.handleHistoryClick);
+      historyGrid.removeEventListener('touchstart', this.handleTouchStart);
+      historyGrid.removeEventListener('scroll', this.handleScroll);
+    }
+  }
+
+  // New: Cache cleanup
+  cleanupCache() {
+    const now = Date.now();
+    for (const [key, item] of this.historyCache.cache.entries()) {
+      if (now - item.timestamp > this.cacheExpiry) {
+        this.historyCache.cache.delete(key);
+      }
+    }
+  }
+
+  // New: Pause background tasks
+  pauseBackgroundTasks() {
+    // Stop any background loading/rendering
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+  }
+
+  // New: Resume background tasks
+  resumeBackgroundTasks() {
+    // Resume normal operation
+    this.abortController = new AbortController();
+  }
+
+  // New: Virtual scrolling implementation
+  updateVisibleItems() {
+    const historyGrid = document.getElementById('historyGrid');
+    if (!historyGrid) return;
+    
+    const scrollTop = historyGrid.scrollTop;
+    const containerHeight = historyGrid.clientHeight;
+    const itemHeight = 300; // Approximate item height
+    const buffer = 2; // Buffer items above/below viewport
+    
+    const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - buffer);
+    const endIndex = Math.min(
+      this.historyItems.length - 1,
+      Math.ceil((scrollTop + containerHeight) / itemHeight) + buffer
+    );
+    
+    const newVisibleItems = new Set();
+    for (let i = startIndex; i <= endIndex; i++) {
+      newVisibleItems.add(i);
+    }
+    
+    // Only render changed items
+    const itemsToAdd = [...newVisibleItems].filter(i => !this.visibleItems.has(i));
+    const itemsToRemove = [...this.visibleItems].filter(i => !newVisibleItems.has(i));
+    
+    if (itemsToAdd.length > 0 || itemsToRemove.length > 0) {
+      this.visibleItems = newVisibleItems;
+      this.renderVisibleItems();
+    }
+  }
+
+  // New: Render only visible items
+  renderVisibleItems() {
+    if (this.isRendering) return;
+    
+    this.isRendering = true;
+    const startTime = performance.now();
+    
+    requestAnimationFrame(() => {
+      try {
+        const historyGrid = document.getElementById('historyGrid');
+        if (!historyGrid) return;
+        
+        // Clear and render only visible items
+        const fragment = document.createDocumentFragment();
+        
+        this.visibleItems.forEach(index => {
+          const item = this.historyItems[index];
+          if (item) {
+            const element = this.createHistoryElement(item, index);
+            fragment.appendChild(element);
+          }
+        });
+        
+        historyGrid.innerHTML = '';
+        historyGrid.appendChild(fragment);
+        
+        // Re-initialize Lucide icons for new elements
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+          lucide.createIcons();
+        }
+        
+        const renderTime = performance.now() - startTime;
+        PerformanceMetrics.recordRenderTime(renderTime);
+        
+      } finally {
+        this.isRendering = false;
+      }
+    });
+  }
+
+  // New: Create history element (separated from render method)
+  createHistoryElement(item, index) {
+    const div = document.createElement('div');
+    div.className = 'post-item bg-neutral-900 rounded-xl overflow-hidden border border-neutral-800 hover:border-neutral-700 transition-all cursor-pointer group';
+    div.dataset.index = index;
+    div.dataset.postData = JSON.stringify(item);
+    
+    const firstImage = item.images && item.images.length > 0 ? item.images[0] : null;
+    const timeAgo = this.getTimeAgo(item.searchedAt || item.timestamp);
+    
+    div.innerHTML = `
+      <div class="aspect-square relative overflow-hidden">
+        ${firstImage ? `
+          <img src="${firstImage.r2Url || ''}"
+               alt="${this.getHistoryImageAlt(item, firstImage, 0)}"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 blur-sm lazy-image"
+               loading="lazy"
+               decoding="async"
+               width="300"
+               height="300"
+               onload="this.classList.remove('blur-sm'); this.classList.add('transition-all', 'duration-300');"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="w-full h-full bg-neutral-800 flex items-center justify-center" style="display: none;">
+            <i data-lucide="image" class="w-8 h-8 text-neutral-600"></i>
+          </div>
+        ` : `
+          <div class="w-full h-full bg-neutral-800 flex items-center justify-center">
+            <i data-lucide="image" class="w-8 h-8 text-neutral-600"></i>
+          </div>
+        `}
+        
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+          <div class="absolute bottom-2 left-2 right-2">
+            <div class="text-white text-xs font-medium mb-1 truncate">${item.username || 'Unknown'}</div>
+            <div class="text-white/80 text-xs">${timeAgo}</div>
+          </div>
+        </div>
+        
+        ${item.images && item.images.length > 1 ? `
+          <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-sm rounded-full px-2 py-1">
+            <div class="flex items-center gap-1 text-white text-xs">
+              <i data-lucide="layers" class="w-3 h-3"></i>
+              <span>${item.images.length}</span>
+            </div>
+          </div>
+        ` : ''}
+        
+        <button class="delete-history-btn absolute top-2 left-2 bg-red-500/80 hover:bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all" data-item-id="${item.id}">
+          <i data-lucide="x" class="w-3 h-3"></i>
+        </button>
+      </div>
+    `;
+    
+    return div;
   }
 
   // Cache management
@@ -678,6 +969,7 @@ class HistoryManager {
   }
 
   renderHistory() {
+    const startTime = performance.now();
     console.log('renderHistory called, items count:', this.historyItems.length);
     
     const historyGrid = document.getElementById('historyGrid');
@@ -685,18 +977,13 @@ class HistoryManager {
 
     if (!historyGrid) {
       console.error('historyGrid element not found in DOM');
-      // Try to find alternative selectors
       const alternativeGrid = document.querySelector('.history-grid, [data-history-grid], .post-grid');
       if (alternativeGrid) {
         console.log('Found alternative history grid element');
-        alternativeGrid.id = 'historyGrid'; // Set the expected ID
-        return this.renderHistory(); // Retry with the found element
+        alternativeGrid.id = 'historyGrid';
+        return this.renderHistory();
       }
       return;
-    }
-
-    if (!emptyState) {
-      console.warn('emptyHistoryState element not found in DOM, continuing without empty state management');
     }
 
     // Don't render during loading
@@ -705,6 +992,7 @@ class HistoryManager {
       return;
     }
 
+    // Handle empty state
     if (this.historyItems.length === 0) {
       console.log('No history items, showing empty state');
       historyGrid.innerHTML = '';
@@ -715,7 +1003,6 @@ class HistoryManager {
       return;
     }
 
-    console.log('Rendering history items...');
     if (emptyState) {
       emptyState.classList.add('hidden');
       emptyState.style.display = 'none';
@@ -728,188 +1015,142 @@ class HistoryManager {
     // Apply current grid columns setting
     this.updateHistoryGridColsUi();
 
-    const sizesAttr = this.getHistorySizesAttribute();
-    let remainingPrioritySlots = this.getHistoryPriorityCap();
-
-    const historyHTML = this.historyItems.map((item, index) => {
-      // Validate item data
-      if (!item || !item.id) {
-        console.warn('Invalid history item at index', index, item);
-        return '';
-      }
-      
-      const firstImage = item.images && item.images.length > 0 ? item.images[0] : null;
-      const timeAgo = this.getTimeAgo(item.searchedAt || item.timestamp);
-      
-      // Grouped mode: first image preview per post
-      if (this.historyViewMode === 'grouped') {
-        // Generate image URL from filename or fallback to URL-based generation
-        let imageUrl = '';
-        let fallbackUrl = '';
-        if (firstImage) {
-          if (firstImage.localPath && firstImage.localPath.startsWith('/api/downloads/')) {
-            // Convert /api/downloads/ path to R2 URL
-            try {
-              const parts = firstImage.localPath.split('/');
-              const userId = parts[3];
-              const filename = parts[4] || '';
-              const m = filename.match(/^([A-Za-z0-9_-]+)_(\d+)\.jpg$/);
-              if (m) {
-                const postCode = m[1];
-                const idx = parseInt(m[2]);
-                imageUrl = this.generateR2ImageUrl(userId, postCode, idx);
-              } else {
-                // Fallback if parsing fails
-                imageUrl = this.generateImagePath(null, item.url);
-              }
-            } catch (e) {
-              imageUrl = this.generateImagePath(null, item.url);
-            }
-          } else if (firstImage.filename) {
-            imageUrl = this.generateImagePath(firstImage.filename);
-          } else {
-            imageUrl = this.generateImagePath(null, item.url);
-          }
-        }
-
-        const safePostData = this.escapeHtmlAttribute(JSON.stringify(item));
-        const safeImageUrl = this.escapeHtmlAttribute(imageUrl);
-        const safeFallbackUrl = this.escapeHtmlAttribute(fallbackUrl);
-        const { width, height } = this.getImageDimensions(firstImage);
-        const altText = this.escapeHtmlAttribute(this.getHistoryImageAlt(item, firstImage, 0));
-        let fetchPriorityAttr = '';
-        if (firstImage && remainingPrioritySlots > 0) {
-          fetchPriorityAttr = ' fetchpriority="high"';
-          remainingPrioritySlots--;
-        }
-
-        return `
-          <div class="post-item bg-neutral-900 rounded-xl overflow-hidden border border-neutral-800 hover:border-neutral-700 transition-all cursor-pointer group" data-post-data="${safePostData}">
-            <div class="aspect-square relative overflow-hidden">
-              ${firstImage ? `
-                <img src="${safeImageUrl}"
-                     alt="${altText}"
-                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 blur-sm lazy-image"
-                     loading="lazy"
-                     decoding="async"
-                     width="${width}"
-                     height="${height}"
-                     sizes="${sizesAttr}"${fetchPriorityAttr}
-                     onload="this.classList.remove('blur-sm'); this.classList.add('transition-all', 'duration-300');"
-                     onerror="if (this.dataset.fallback) { this.onerror=null; this.src=this.dataset.fallback; } else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }"
-                     data-fallback="${safeFallbackUrl}" />
-                <div class="w-full h-full bg-neutral-800 flex items-center justify-center" style="display: none;">
-                  <i data-lucide="image" class="w-8 h-8 text-neutral-600"></i>
-                </div>
-              ` : `
-                <div class="w-full h-full bg-neutral-800 flex items-center justify-center">
-                  <i data-lucide="image" class="w-8 h-8 text-neutral-600"></i>
-                </div>
-              `}
-              
-              <!-- History overlay -->
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                <div class="absolute bottom-2 left-2 right-2">
-                  <div class="text-white text-xs font-medium mb-1 truncate">${item.username || 'Unknown'}</div>
-                  <div class="text-white/80 text-xs">${timeAgo}</div>
-                </div>
-              </div>
-
-              <!-- Multiple images indicator -->
-              ${item.images && item.images.length > 1 ? `
-                <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-sm rounded-full px-2 py-1">
-                  <div class="flex items-center gap-1 text-white text-xs">
-                    <i data-lucide="layers" class="w-3 h-3"></i>
-                    <span>${item.images.length}</span>
-                  </div>
-                </div>
-              ` : ''}
-
-              <!-- Delete button -->
-              <button class="delete-history-btn absolute top-2 left-2 bg-red-500/80 hover:bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all" data-item-id="${item.id}">
-                <i data-lucide="x" class="w-3 h-3"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      // All images mode: render each image as a separate card
-      const cards = (Array.isArray(item.images) ? item.images : []).map((img, imgIdx) => {
-        let imageUrl = '';
-        let fallbackUrl = '';
-        if (img) {
-          // Backend now always provides r2Url, use it directly
-          if (img.r2Url) {
-            imageUrl = img.r2Url;
-            fallbackUrl = img.url || '';
-            console.debug(`Using R2 URL for image ${imgIdx}:`, imageUrl);
-          } else if (img.url && img.url.startsWith('http')) {
-            // Fallback to original Instagram URL if R2 URL not available
-            imageUrl = img.url;
-            console.warn(`No R2 URL found for image ${imgIdx}, using original URL`);
-          } else {
-            console.warn(`No valid image URL found for image ${imgIdx}`);
-            imageUrl = '';
-          }
-        }
-
-        const safePostData = this.escapeHtmlAttribute(JSON.stringify(item));
-        const safeImageUrl = this.escapeHtmlAttribute(imageUrl);
-        const safeFallbackUrl = this.escapeHtmlAttribute(fallbackUrl);
-        const { width, height } = this.getImageDimensions(img);
-        const altText = this.escapeHtmlAttribute(this.getHistoryImageAlt(item, img, imgIdx));
-        let fetchPriorityAttr = '';
-        if (remainingPrioritySlots > 0) {
-          fetchPriorityAttr = ' fetchpriority="high"';
-          remainingPrioritySlots--;
-        }
-
-        return `
-          <div class="post-item bg-neutral-900 rounded-xl overflow-hidden border border-neutral-800 hover:border-neutral-700 transition-all cursor-pointer group" data-post-data="${safePostData}" data-image-index="${imgIdx}">
-            <div class="aspect-square relative overflow-hidden bg-neutral-800 flex items-center justify-center">
-              <div class="text-center text-neutral-400">
-                <svg class="w-12 h-12 mx-auto mb-2 opacity-50" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 7v10h16V7H4zm8 2l3 3-1 1-2-2-2 2-1-1 3-3z"/>
-                </svg>
-                <div class="text-xs opacity-75">Post Image</div>
-              </div>
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                <div class="absolute bottom-2 left-2 right-2">
-                  <div class="text-white text-xs font-medium mb-1 truncate">${item.username || 'Unknown'}</div>
-                  <div class="text-white/80 text-xs">${timeAgo}</div>
-                </div>
-              </div>
-              <button class="delete-history-btn absolute top-2 left-2 bg-red-500/80 hover:bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all" data-item-id="${item.id}">
-                <i data-lucide="x" class="w-3 h-3"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      return cards;
-    }).filter(html => html !== '').join(''); // Filter out empty items
-
-    historyGrid.innerHTML = historyHTML;
-    console.log('History HTML rendered successfully, grid innerHTML length:', historyGrid.innerHTML.length);
-
-    // Force a reflow to ensure the grid is displayed
-    historyGrid.offsetHeight;
-
-    // Re-initialize Lucide icons
-    if (typeof lucide !== 'undefined' && lucide.createIcons) {
-      lucide.createIcons();
+    // Use virtual scrolling for better performance
+    if (this.historyItems.length > 20) {
+      this.initializeVirtualScrolling();
+      this.updateVisibleItems();
+    } else {
+      // For small lists, render all items
+      this.renderAllItems();
     }
 
     // Update toggle button UI after render
     this.updateHistoryViewToggleUi();
 
-    // Add event listeners for history items
-    this.attachHistoryEventListeners();
-
     // Initialize lazy loading for history images
     this.initializeHistoryLazyLoading();
+    
+    const renderTime = performance.now() - startTime;
+    PerformanceMetrics.recordRenderTime(renderTime);
+    console.log(`History rendered in ${renderTime.toFixed(2)}ms`);
+  }
+
+  // New: Initialize virtual scrolling
+  initializeVirtualScrolling() {
+    const historyGrid = document.getElementById('historyGrid');
+    if (!historyGrid || this.virtualScrollingInitialized) return;
+    
+    this.virtualScrollingInitialized = true;
+    
+    // Add scroll listener with throttling
+    let scrollTimeout;
+    const handleScroll = () => {
+      if (scrollTimeout) return;
+      scrollTimeout = setTimeout(() => {
+        this.updateVisibleItems();
+        scrollTimeout = null;
+      }, 16); // ~60fps
+    };
+    
+    historyGrid.addEventListener('scroll', handleScroll, { passive: true });
+  }
+
+  // New: Render all items (for small lists)
+  renderAllItems() {
+    const startTime = performance.now();
+    const historyGrid = document.getElementById('historyGrid');
+    if (!historyGrid) return;
+    
+    const fragment = document.createDocumentFragment();
+    const sizesAttr = this.getHistorySizesAttribute();
+    let remainingPrioritySlots = this.getHistoryPriorityCap();
+
+    // Batch render items
+    this.historyItems.forEach((item, index) => {
+      if (!item || !item.id) return;
+      
+      const element = this.createOptimizedHistoryElement(item, index, sizesAttr, remainingPrioritySlots);
+      if (element) {
+        fragment.appendChild(element);
+        if (remainingPrioritySlots > 0) remainingPrioritySlots--;
+      }
+    });
+
+    historyGrid.innerHTML = '';
+    historyGrid.appendChild(fragment);
+    
+    // Re-initialize Lucide icons for new elements
+    if (typeof lucide !== 'undefined' && lucide.createIcons) {
+      lucide.createIcons();
+    }
+    
+    console.log(`All items rendered in ${(performance.now() - startTime).toFixed(2)}ms`);
+  }
+
+  // New: Create optimized history element
+  createOptimizedHistoryElement(item, index, sizesAttr, remainingPrioritySlots) {
+    const firstImage = item.images && item.images.length > 0 ? item.images[0] : null;
+    const timeAgo = this.getTimeAgo(item.searchedAt || item.timestamp);
+    
+    const div = document.createElement('div');
+    div.className = 'post-item bg-neutral-900 rounded-xl overflow-hidden border border-neutral-800 hover:border-neutral-700 transition-all cursor-pointer group';
+    div.dataset.index = index;
+    div.dataset.postData = JSON.stringify(item);
+    
+    // Use template literals for better performance
+    let imageUrl = '';
+    if (firstImage?.r2Url) {
+      imageUrl = firstImage.r2Url;
+    }
+    
+    const altText = this.getHistoryImageAlt(item, firstImage, 0);
+    const fetchPriorityAttr = remainingPrioritySlots > 0 ? ' fetchpriority="high"' : '';
+    
+    div.innerHTML = `
+      <div class="aspect-square relative overflow-hidden">
+        ${firstImage ? `
+          <img src="${imageUrl}"
+               alt="${altText}"
+               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 blur-sm lazy-image"
+               loading="lazy"
+               decoding="async"
+               width="300"
+               height="300"
+               sizes="${sizesAttr}"${fetchPriorityAttr}
+               onload="this.classList.remove('blur-sm'); this.classList.add('transition-all', 'duration-300');"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="w-full h-full bg-neutral-800 flex items-center justify-center" style="display: none;">
+            <i data-lucide="image" class="w-8 h-8 text-neutral-600"></i>
+          </div>
+        ` : `
+          <div class="w-full h-full bg-neutral-800 flex items-center justify-center">
+            <i data-lucide="image" class="w-8 h-8 text-neutral-600"></i>
+          </div>
+        `}
+        
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+          <div class="absolute bottom-2 left-2 right-2">
+            <div class="text-white text-xs font-medium mb-1 truncate">${item.username || 'Unknown'}</div>
+            <div class="text-white/80 text-xs">${timeAgo}</div>
+          </div>
+        </div>
+        
+        ${item.images && item.images.length > 1 ? `
+          <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-sm rounded-full px-2 py-1">
+            <div class="flex items-center gap-1 text-white text-xs">
+              <i data-lucide="layers" class="w-3 h-3"></i>
+              <span>${item.images.length}</span>
+            </div>
+          </div>
+        ` : ''}
+        
+        <button class="delete-history-btn absolute top-2 left-2 bg-red-500/80 hover:bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all" data-item-id="${item.id}">
+          <i data-lucide="x" class="w-3 h-3"></i>
+        </button>
+      </div>
+    `;
+    
+    return div;
   }
 
   // Initialize lazy loading for history images
@@ -1249,39 +1490,32 @@ class HistoryManager {
 
   async addHistoryItem(postData) {
     console.log('addHistoryItem called with:', postData);
-    
+
     if (!postData || !postData.url) {
       console.warn('Invalid post data provided to addHistoryItem');
       return;
     }
 
-    // Process images to ensure we store filenames instead of base64 data
+    // Process images to ensure we store R2 data instead of local paths
     const processedImages = [];
     if (postData.images && Array.isArray(postData.images)) {
       postData.images.forEach((image, index) => {
-        // If image already has localPath, use it; otherwise generate from URL
-        if (image.localPath) {
-          processedImages.push({
-            localPath: image.localPath,
-            caption: image.caption || '',
-            type: image.type || 'Image',
-            url: image.url || ''
-          });
-        } else {
-          // Fallback: generate localPath from post URL if not provided
-          const postCodeMatch = postData.url.match(/\/p\/([A-Za-z0-9_-]+)/);
-          const postCode = postCodeMatch ? postCodeMatch[1] : 'unknown';
-          const filename = `${postCode}_${index}.jpg`;
-          const userId = this.getUserId();
-          const localPath = `/api/downloads/${userId}/${filename}`;
-          
-          processedImages.push({
-            localPath: localPath,
-            caption: image.caption || '',
-            type: image.type || 'Image',
-            url: image.url || ''
-          });
-        }
+        // Extract post code from URL for R2 key generation
+        const postCodeMatch = postData.url.match(/\/p\/([A-Za-z0-9_-]+)/) || postData.url.match(/\/reel\/([A-Za-z0-9_-]+)/);
+        const postCode = postCodeMatch ? postCodeMatch[1] : 'unknown';
+        const userId = this.getUserId();
+
+        // Generate R2 URLs for the image
+        const r2Url = this.generateR2ImageUrl(userId, postCode, index);
+        const r2Key = `${userId}/${postCode}/${index}.jpg`;
+
+        processedImages.push({
+          r2Key: r2Key,
+          r2Url: r2Url,
+          caption: image.caption || '',
+          type: image.type || 'Image',
+          url: image.url || ''
+        });
       });
     }
 

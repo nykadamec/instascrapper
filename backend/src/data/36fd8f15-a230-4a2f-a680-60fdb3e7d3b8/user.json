@@ -1,0 +1,17 @@
+{
+  "theme": "dark",
+  "language": "cs",
+  "notifications": true,
+  "autoSave": true,
+  "maxHistoryItems": 50,
+  "maxSavedItems": 100,
+  "createdAt": "2025-09-30T23:14:29.265Z",
+  "updatedAt": "2025-09-30T23:14:29.266Z",
+  "autoDownload": true,
+  "imageQuality": "high",
+  "showNotifications": true,
+  "saveHistory": true,
+  "fastMode": true,
+  "useCustomApifyToken": false,
+  "apifyToken": ""
+}

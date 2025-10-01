@@ -11,6 +11,7 @@
     "kill": "taskkill /F /IM node.exe",
     "explanation": "P?Tidat skript pro ru??nA- ukon??enA- v??ech Node.js proces?_",
     "test": "echo \"Running tests...\" && exit 0",
+    "test:new": "node tests/test-apify-new.js",
     "test:apify": "node tests/test-apify-simple.js",
     "test:full": "node tests/test-full-pipeline.js",
     "test:debug": "node tests/test-apify-debug.js",

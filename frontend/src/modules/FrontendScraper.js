@@ -654,16 +654,14 @@ class FrontendScraper {
         return;
       }
 
-      // Convert images to filename references instead of base64 data
+      // Convert images to R2 data instead of local paths
       const imageFilenames = [];
       if (processedData.allImages && Array.isArray(processedData.allImages)) {
         processedData.allImages.forEach((image, index) => {
-          // Už se nepoužívají lokální /src/data/ cesty
-          const staticPath = null;
-          const localPath = staticPath || image.publicPath || '';
-
+          // Use R2 data for history storage
           imageFilenames.push({
-            localPath: localPath,
+            r2Url: image.r2Url || '',
+            base64Data: image.base64Data || '',
             caption: image.caption || '',
             type: image.type || 'Image',
             url: image.url || ''

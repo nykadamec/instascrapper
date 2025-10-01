@@ -281,7 +281,7 @@ class ScrapingManager {
    */
   processApifyData(apifyData) {
     console.log('Processing Apify data');
-    
+
     const data = apifyData.data || apifyData;
     const results = data.results || [];
 
@@ -293,60 +293,43 @@ class ScrapingManager {
     const processedResults = [];
     let allImages = [];
 
-    results.forEach((item, index) => {
+    results.forEach((post, postIndex) => {
       const mediaItems = [];
 
-      // Skip main image for carousel posts, show only child posts
-        if (item.childPosts && item.childPosts.length > 0) {
-          item.childPosts.forEach((child, childIndex) => {
-            if (child.displayUrl || child.url) {
-              const mediaItem = {
-                type: child.type || 'image',
-                url: child.publicPath || child.base64Data || child.displayUrl || child.url,
-                publicPath: child.publicPath,
-                base64Data: child.base64Data,
-                caption: child.caption || item.caption || '',
-                likes: this.formatLikes(child.likesCount || item.likesCount || 0),
-                timestamp: child.timestamp || item.timestamp,
-                id: `${item.id}_child_${childIndex}`,
-                isChild: true,
-                parentIndex: index
-              };
-              mediaItems.push(mediaItem);
-              allImages.push({
-                src: child.publicPath || child.base64Data || child.displayUrl || child.url,
-                caption: child.caption || item.caption || '',
-                type: child.type || 'image'
-              });
-            }
-          });
-        } else if (item.displayUrl || item.url) {
-          // Single post
-          const mediaItem = {
-            type: item.type || 'image',
-            url: item.publicPath || item.base64Data || item.displayUrl || item.url,
-            publicPath: item.publicPath,
-            base64Data: item.base64Data,
-            caption: item.caption || '',
-            likes: this.formatLikes(item.likesCount || 0),
-            timestamp: item.timestamp,
-            id: item.id || `post_${index}`,
-            isChild: false,
-            parentIndex: index
-          };
-          mediaItems.push(mediaItem);
-          allImages.push({
-            src: item.publicPath || item.base64Data || item.displayUrl || item.url,
-            caption: item.caption || '',
-            type: item.type || 'image'
-          });
-        }
+      // Process all images for this post
+      if (post.images && post.images.length > 0) {
+        post.images.forEach((image, imageIndex) => {
+          if (image.r2Url || image.base64Data || image.url) {
+            const mediaItem = {
+              type: image.type || 'image',
+              url: image.base64Data || image.r2Url || image.url, // Prefer base64 for CORS-free display
+              publicPath: image.r2Url,
+              base64Data: image.base64Data,
+              caption: image.caption || post.caption || '',
+              likes: this.formatLikes(0), // No likes data in new format
+              timestamp: post.timestamp,
+              id: `${post.shortcode || postIndex}_image_${imageIndex}`,
+              isChild: !image.isMain,
+              parentIndex: postIndex
+            };
+            mediaItems.push(mediaItem);
+            allImages.push({
+              src: image.base64Data || image.r2Url || image.url,
+              caption: image.caption || post.caption || '',
+              type: image.type || 'image',
+              url: image.url,
+              r2Url: image.r2Url,
+              base64Data: image.base64Data
+            });
+          }
+        });
+      }
 
       if (mediaItems.length > 0) {
         processedResults.push({
-          originalItem: item,
+          originalItem: post,
           mediaItems: mediaItems,
-          index: index
+          index: postIndex
         });
       }
     });
