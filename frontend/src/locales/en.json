@@ -218,9 +218,9 @@
   },
   "clipboard": {
     "title": "Instagram URL detected",
-    "message": "We found an Instagram URL in your clipboard. Would you like to automatically paste it and start downloading?",
-    "ignore": "Ignore",
-    "autoStart": "Auto start",
+    "message": "Insert Instagram clipboard URL to URL input?",
+    "ignore": "No",
+    "autoStart": "Yes",
     "urlInserted": "Instagram URL inserted from clipboard",
     "invalidUrl": "Invalid Instagram URL in clipboard",
     "clipboardError": "Error reading clipboard"

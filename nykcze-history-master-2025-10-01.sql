@@ -1,0 +1,21 @@
+-- Master SQL file for importing nykcze's R2 content
+-- Generated: 2025-10-01T01:06:14.915Z
+-- Total batches: 13
+-- Total records: 123
+
+-- Execute each batch file in order
+-- Batch 1: nykcze-history-batch-1-of-13.sql
+-- Batch 2: nykcze-history-batch-2-of-13.sql
+-- Batch 3: nykcze-history-batch-3-of-13.sql
+-- Batch 4: nykcze-history-batch-4-of-13.sql
+-- Batch 5: nykcze-history-batch-5-of-13.sql
+-- Batch 6: nykcze-history-batch-6-of-13.sql
+-- Batch 7: nykcze-history-batch-7-of-13.sql
+-- Batch 8: nykcze-history-batch-8-of-13.sql
+-- Batch 9: nykcze-history-batch-9-of-13.sql
+-- Batch 10: nykcze-history-batch-10-of-13.sql
+-- Batch 11: nykcze-history-batch-11-of-13.sql
+-- Batch 12: nykcze-history-batch-12-of-13.sql
+-- Batch 13: nykcze-history-batch-13-of-13.sql
+
+-- Execute these files one by one to avoid timeouts

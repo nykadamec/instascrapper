@@ -37,6 +37,51 @@
   --placeholder-bg-light: #4b5563;
 }
 
+/* Lazy Loading Animations */
+.lazy-image {
+  transition: opacity 0.5s ease-out, transform 0.3s ease;
+}
+
+.lazy-image.loading {
+  opacity: 0.6;
+  filter: blur(2px);
+  transform: scale(0.98);
+}
+
+.lazy-image.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes animate-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: animate-fade-in 0.3s ease-out;
+}
+
 /* Dark mode colors */
 .dark {
   --bg-primary: #111827;

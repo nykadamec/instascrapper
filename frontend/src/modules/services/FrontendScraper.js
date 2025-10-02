@@ -8,7 +8,6 @@ class FrontendScraper {
     this.sessionManager = new SessionManager();
     this.modalManager = new ModalManager();
     this.scrapingManager = new ScrapingManager();
-    this.clipboardDetector = new ClipboardDetector();
 
     // Legacy element references for backward compatibility
     this.searchInput = this.uiManager.elements.searchInput;
@@ -110,9 +109,6 @@ class FrontendScraper {
     // Initialize Scraping Manager
     this.scrapingManager.init();
 
-    // Initialize Clipboard Detector
-    this.initClipboardDetector();
-
     // Initialize other components
     this.initLazyLoading();
     this.registerBeforeUnload();
@@ -132,112 +128,6 @@ class FrontendScraper {
     // No specific action needed here as session restoration is managed by SessionManager
   }
 
-  /**
-   * Initialize clipboard detector for automatic Instagram URL detection
-   */
-  initClipboardDetector() {
-    console.log('Initializing clipboard detector...');
-
-    // Set up callback for when Instagram URL is detected
-    this.clipboardDetector.setOnInstagramUrlDetected((instagramData) => {
-      console.log('🎯 FrontendScraper: Instagram URL detected in clipboard:', instagramData);
-
-      // Check if we're not currently scraping and input is empty or contains different URL
-      const currentInputValue = this.searchInput?.value?.trim() || '';
-      const isInputEmpty = !currentInputValue;
-      const isDifferentUrl = currentInputValue && currentInputValue !== instagramData.url;
-
-      console.log('🔍 Input check:', { currentInputValue, isInputEmpty, isDifferentUrl });
-
-      if (isInputEmpty || isDifferentUrl) {
-        console.log('📱 Showing clipboard modal for user confirmation');
-        // Show clipboard modal for user confirmation
-        this.modalManager.showClipboardModal(instagramData);
-      } else {
-        console.log('⏭️ Input already contains URL or scraping in progress, skipping clipboard modal');
-      }
-    });
-
-    // Set up modal manager callbacks
-    this.modalManager.onClipboardAuto = () => {
-      console.log('🚀 User chose automatic clipboard processing');
-      this.processClipboardUrl();
-    };
-
-    this.modalManager.onClipboardIgnore = () => {
-      console.log('User ignored clipboard detection');
-    };
-
-    // Initialize the detector
-    this.clipboardDetector.init().then((success) => {
-      if (success) {
-        console.log('Clipboard detector initialized successfully');
-      } else {
-        console.log('Clipboard detector initialization failed or disabled');
-      }
-    }).catch((error) => {
-      console.warn('Error initializing clipboard detector:', error);
-    });
-  }
-
-  /**
-   * Process clipboard URL - insert into input and start scraping
-   */
-  async processClipboardUrl() {
-    console.log('🔄 Starting clipboard URL processing...');
-
-    try {
-      // Get URL from clipboard
-      console.log('📋 Reading clipboard for processing...');
-      const clipboardText = await navigator.clipboard.readText();
-      console.log('📄 Got clipboard text for processing:', clipboardText);
-
-      const validation = this.clipboardDetector.validateInstagramUrl(clipboardText.trim());
-      console.log('🔍 Validation result:', validation);
-
-      if (validation.isValid && validation.isComplete) {
-        console.log('✅ Processing valid clipboard URL:', validation.cleanUrl);
-
-        // Insert URL into input field
-        if (this.searchInput) {
-          console.log('📝 Inserting URL into input field');
-          this.searchInput.value = validation.cleanUrl;
-          this.searchInput.focus();
-
-          // Trigger input validation UI update
-          if (this.uiManager && typeof this.uiManager.validateUrlInput === 'function') {
-            console.log('🎨 Updating input validation UI');
-            this.uiManager.validateUrlInput();
-          }
-
-          // Show success message
-          if (this.uiManager && typeof this.uiManager.showTemporaryMessage === 'function') {
-            console.log('💬 Showing success message');
-            this.uiManager.showTemporaryMessage('clipboard.urlInserted');
-          }
-        } else {
-          console.warn('⚠️ Search input not found');
-        }
-
-        // Small delay to allow UI update, then start scraping
-        console.log('⏳ Waiting 300ms before starting scrape...');
-        setTimeout(() => {
-          console.log('🚀 Starting scrape process');
-          this.validateAndScrape();
-        }, 300);
-      } else {
-        console.warn('❌ Invalid or incomplete URL in clipboard');
-        if (this.uiManager && typeof this.uiManager.showTemporaryMessage === 'function') {
-          this.uiManager.showTemporaryMessage('clipboard.invalidUrl', 'error');
-        }
-      }
-    } catch (error) {
-      console.error('❌ Error processing clipboard URL:', error);
-      if (this.uiManager && typeof this.uiManager.showTemporaryMessage === 'function') {
-        this.uiManager.showTemporaryMessage('clipboard.clipboardError', 'error');
-      }
-    }
-  }
 
   initLazyLoading() {
     if ('IntersectionObserver' in window) {

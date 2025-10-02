@@ -182,8 +182,7 @@ async function loadTemplates() {
     { path: '/src/templates/auth-modal.html', targetSelector: 'body' },
     { path: '/src/templates/user-menu.html', targetSelector: 'body' },
     { path: '/src/templates/user-settings-modal.html', targetSelector: 'body' },
-    { path: '/src/templates/clipboard-modal.html', targetSelector: 'body' },
-  ];
+    ];
 
   for (const item of parts) {
     if (Array.isArray(item.deps) && item.deps.length > 0) {

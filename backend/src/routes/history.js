@@ -81,7 +81,7 @@ class HistoryRoutes {
       });
     }
 
-    const history = await d1Utils.getUserHistory(userId, 50);
+    const history = await d1Utils.getUserHistory(userId, 200);
 
     // Převod images z JSON string na objekty a generování R2 URL
     const processedHistory = history.map(item => {
@@ -224,19 +224,21 @@ class HistoryRoutes {
     const currentHistory = await d1Utils.getUserHistory(userId, 1000);
     let totalCount = currentHistory.length;
 
-    // Pokud máme více než 50 položek, odstraníme nejstarší
-    if (totalCount > 50) {
-      const sortedHistory = currentHistory.sort((a, b) =>
-        new Date(b.searched_at) - new Date(a.searched_at)
-      );
-      const itemsToKeep = sortedHistory.slice(0, 50);
-
-      await d1Utils.clearUserHistory(userId);
-      for (const item of itemsToKeep) {
-        await d1Utils.addHistoryItem(item);
-      }
-      totalCount = 50;
-    }
+    // Automatické mazání historie při překročení 50 položek bylo deaktivováno
+    // Uživatelé si mohou historii mazat manuálně pomocí DELETE /api/history
+    
+    // Původní kód (zakomentovaný):
+    // if (totalCount > 50) {
+    //   const sortedHistory = currentHistory.sort((a, b) =>
+    //     new Date(b.searched_at) - new Date(a.searched_at)
+    //   );
+    //   const itemsToKeep = sortedHistory.slice(0, 50);
+    //   await d1Utils.clearUserHistory(userId);
+    //   for (const item of itemsToKeep) {
+    //     await d1Utils.addHistoryItem(item);
+    //   }
+    //   totalCount = 50;
+    // }
 
     res.json({
       success: true,

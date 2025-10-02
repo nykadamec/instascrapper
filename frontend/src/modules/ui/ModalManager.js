@@ -26,14 +26,6 @@ class ModalManager {
       this.saveImageModal = document.getElementById('saveImageModal');
       this.downloadImage = document.getElementById('downloadImage');
 
-      // Clipboard modal elements
-      this.clipboardModal = document.getElementById('clipboardModal');
-      this.clipboardTitle = document.getElementById('clipboardTitle');
-      this.clipboardMessage = document.getElementById('clipboardMessage');
-      this.clipboardUrl = document.getElementById('clipboardUrl');
-      this.clipboardIgnoreBtn = document.getElementById('clipboardIgnoreBtn');
-      this.clipboardAutoBtn = document.getElementById('clipboardAutoBtn');
-
       // State management
       this.allImages = [];
       this.currentImageIndex = 0;
@@ -58,10 +50,6 @@ class ModalManager {
       this.onImageSave = null;
       this.onImageShare = null;
       this.onImageDownload = null;
-
-      // Clipboard modal callbacks
-      this.onClipboardAuto = null;
-      this.onClipboardIgnore = null;
     };
 
     if (window.templatesReady) {
@@ -135,41 +123,6 @@ class ModalManager {
     document.addEventListener('keydown', (e) => {
       if (!this.fullscreenModal.classList.contains('hidden')) {
         this.handleKeyboardNavigation(e);
-      }
-    });
-
-    // Clipboard modal event listeners
-    this.clipboardIgnoreBtn?.addEventListener('click', () => {
-      this.hideClipboardModal();
-      if (this.onClipboardIgnore) {
-        this.onClipboardIgnore();
-      }
-    });
-
-    this.clipboardAutoBtn?.addEventListener('click', () => {
-      this.hideClipboardModal();
-      if (this.onClipboardAuto) {
-        this.onClipboardAuto();
-      }
-    });
-
-    // Close clipboard modal on background click
-    this.clipboardModal?.addEventListener('click', (e) => {
-      if (e.target === this.clipboardModal) {
-        this.hideClipboardModal();
-        if (this.onClipboardIgnore) {
-          this.onClipboardIgnore();
-        }
-      }
-    });
-
-    // Close clipboard modal on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (!this.clipboardModal?.classList.contains('hidden') && e.key === 'Escape') {
-        this.hideClipboardModal();
-        if (this.onClipboardIgnore) {
-          this.onClipboardIgnore();
-        }
       }
     });
 
@@ -1099,76 +1052,6 @@ class ModalManager {
     };
   }
 
-  // ============================================
-  // Clipboard Modal Methods
-  // ============================================
-
-  /**
-   * Show clipboard modal with Instagram URL information
-   */
-  showClipboardModal(instagramData) {
-    console.log('📱 ModalManager: showClipboardModal called with:', instagramData);
-
-    if (!this.clipboardModal) {
-      console.warn('❌ Clipboard modal not found in DOM');
-      return;
-    }
-
-    // Update modal content
-    if (this.clipboardUrl) {
-      this.clipboardUrl.textContent = instagramData.url || '';
-      console.log('📝 Modal content updated with URL:', instagramData.url);
-    } else {
-      console.warn('⚠️ Clipboard URL element not found');
-    }
-
-    // Show modal with animation
-    this.clipboardModal.classList.remove('hidden');
-    this.clipboardModal.classList.add('flex');
-    console.log('👁️ Modal visibility set to visible');
-
-    // Focus management
-    this.previouslyFocusedElement = document.activeElement;
-    setTimeout(() => {
-      if (this.clipboardAutoBtn) {
-        this.clipboardAutoBtn.focus();
-        console.log('🎯 Focus set to auto button');
-      } else {
-        console.warn('⚠️ Auto button not found for focus');
-      }
-    }, 100);
-
-    console.log('✅ Clipboard modal shown successfully');
-  }
-
-  /**
-   * Hide clipboard modal
-   */
-  hideClipboardModal() {
-    if (!this.clipboardModal) return;
-
-    // Hide modal
-    this.clipboardModal.classList.add('hidden');
-    this.clipboardModal.classList.remove('flex');
-
-    // Restore focus
-    if (this.previouslyFocusedElement && typeof this.previouslyFocusedElement.focus === 'function') {
-      try {
-        this.previouslyFocusedElement.focus();
-      } catch (e) {
-        // Ignore focus errors
-      }
-    }
-
-    console.log('Clipboard modal hidden');
-  }
-
-  /**
-   * Check if clipboard modal is currently open
-   */
-  isClipboardModalOpen() {
-    return this.clipboardModal && !this.clipboardModal.classList.contains('hidden');
-  }
 }
 
 // Export for use in other modules

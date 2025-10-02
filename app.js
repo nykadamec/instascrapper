@@ -123,8 +123,32 @@ class App {
     // Serve static files from frontend public directory
     this.app.use(express.static(path.join(__dirname, 'frontend', 'public')));
 
-    // Serve JS files from frontend modules directory
+    // Serve JS files from frontend modules directory (legacy support)
     this.app.use("/src/js", express.static(path.join(__dirname, 'frontend', 'src', 'modules')));
+
+    // Serve JS files from new organized structure
+    this.app.use("/src/modules", express.static(path.join(__dirname, 'frontend', 'src', 'modules')));
+
+    // Serve specific module files with backward compatibility
+    this.app.get('/src/js/modules/:file', (req, res, next) => {
+      const file = req.params.file;
+      if (file.endsWith('.js')) {
+        // Try to find file in organized structure first
+        const organizedPaths = [
+          path.join(__dirname, 'frontend', 'src', 'modules', 'core', file),
+          path.join(__dirname, 'frontend', 'src', 'modules', 'ui', file),
+          path.join(__dirname, 'frontend', 'src', 'modules', 'services', file),
+          path.join(__dirname, 'frontend', 'src', 'modules', file) // fallback
+        ];
+        
+        for (const filePath of organizedPaths) {
+          if (fs.existsSync(filePath)) {
+            return res.sendFile(filePath);
+          }
+        }
+      }
+      next();
+    });
 
     // Serve utility JS files
     this.app.use("/src/utils", express.static(path.join(__dirname, 'frontend', 'src', 'utils')));

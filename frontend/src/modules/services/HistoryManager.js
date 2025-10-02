@@ -86,10 +86,8 @@ class HistoryManager {
     
     // New performance features
     this.historyCache = new HistoryCache();
-    this.visibleItems = new Set(); // Track visible items for virtual scrolling
-    this.renderQueue = [];
-    this.isRendering = false;
     this.abortController = null;
+    this.historyImageObserver = null; // Lazy loading observer
 
     // Set default R2 bucket name immediately (will be updated by loadConfig)
     if (window.CLOUDFLARE_R2_PUBLIC_BUCKET === undefined) {
@@ -214,8 +212,6 @@ class HistoryManager {
       this.abortController.abort();
     }
     this.historyCache.clear();
-    this.visibleItems.clear();
-    this.renderQueue = [];
     
     // Clean up event listeners
     const historyGrid = document.getElementById('historyGrid');
@@ -250,76 +246,6 @@ class HistoryManager {
     this.abortController = new AbortController();
   }
 
-  // New: Virtual scrolling implementation
-  updateVisibleItems() {
-    const historyGrid = document.getElementById('historyGrid');
-    if (!historyGrid) return;
-    
-    const scrollTop = historyGrid.scrollTop;
-    const containerHeight = historyGrid.clientHeight;
-    const itemHeight = 300; // Approximate item height
-    const buffer = 2; // Buffer items above/below viewport
-    
-    const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - buffer);
-    const endIndex = Math.min(
-      this.historyItems.length - 1,
-      Math.ceil((scrollTop + containerHeight) / itemHeight) + buffer
-    );
-    
-    const newVisibleItems = new Set();
-    for (let i = startIndex; i <= endIndex; i++) {
-      newVisibleItems.add(i);
-    }
-    
-    // Only render changed items
-    const itemsToAdd = [...newVisibleItems].filter(i => !this.visibleItems.has(i));
-    const itemsToRemove = [...this.visibleItems].filter(i => !newVisibleItems.has(i));
-    
-    if (itemsToAdd.length > 0 || itemsToRemove.length > 0) {
-      this.visibleItems = newVisibleItems;
-      this.renderVisibleItems();
-    }
-  }
-
-  // New: Render only visible items
-  renderVisibleItems() {
-    if (this.isRendering) return;
-    
-    this.isRendering = true;
-    const startTime = performance.now();
-    
-    requestAnimationFrame(() => {
-      try {
-        const historyGrid = document.getElementById('historyGrid');
-        if (!historyGrid) return;
-        
-        // Clear and render only visible items
-        const fragment = document.createDocumentFragment();
-        
-        this.visibleItems.forEach(index => {
-          const item = this.historyItems[index];
-          if (item) {
-            const element = this.createHistoryElement(item, index);
-            fragment.appendChild(element);
-          }
-        });
-        
-        historyGrid.innerHTML = '';
-        historyGrid.appendChild(fragment);
-        
-        // Re-initialize Lucide icons for new elements
-        if (typeof lucide !== 'undefined' && lucide.createIcons) {
-          lucide.createIcons();
-        }
-        
-        const renderTime = performance.now() - startTime;
-        PerformanceMetrics.recordRenderTime(renderTime);
-        
-      } finally {
-        this.isRendering = false;
-      }
-    });
-  }
 
   // New: Create history element (separated from render method)
   createHistoryElement(item, index) {
@@ -334,15 +260,12 @@ class HistoryManager {
     div.innerHTML = `
       <div class="aspect-square relative overflow-hidden">
         ${firstImage ? `
-          <img src="${firstImage.r2Url || ''}"
+          <img data-src="${firstImage.r2Url || ''}"
                alt="${this.getHistoryImageAlt(item, firstImage, 0)}"
                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 blur-sm lazy-image"
-               loading="lazy"
                decoding="async"
                width="300"
-               height="300"
-               onload="this.classList.remove('blur-sm'); this.classList.add('transition-all', 'duration-300');"
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+               height="300" />
           <div class="w-full h-full bg-neutral-800 flex items-center justify-center" style="display: none;">
             <i data-lucide="image" class="w-8 h-8 text-neutral-600"></i>
           </div>
@@ -702,6 +625,42 @@ class HistoryManager {
     } catch (_) {}
   }
 
+  openHistoryInFullscreenAtIndex(postData, imageIndex = 0) {
+    // Convert history images to the format expected by fullscreen modal
+    const convertedImages = postData.images.map(image => ({
+      src: image.localPath || image.dataUrl || image.url,
+      caption: image.caption || 'Instagram Image',
+      isBase64: !!image.dataUrl
+    }));
+
+    // Wait for frontendScraper to be available
+    const waitForScraper = (attempts = 0) => {
+      if (window.frontendScraper && typeof window.frontendScraper.showFullscreenModal === 'function') {
+        // Use the same fullscreen logic as other posts
+        const originalImages = window.frontendScraper.allImages || [];
+        const originalIndex = window.frontendScraper.currentImageIndex || 0;
+
+        window.frontendScraper.allImages = convertedImages;
+        window.frontendScraper.currentImageIndex = imageIndex;
+        window.frontendScraper.showFullscreenModal(imageIndex);
+
+        // Restore original images when modal closes
+        const modal = document.getElementById('fullscreenModal');
+        const closeHandler = () => {
+          window.frontendScraper.allImages = originalImages;
+          window.frontendScraper.currentImageIndex = originalIndex;
+          modal.removeEventListener('click', closeHandler);
+        };
+        if (modal) {
+          modal.addEventListener('click', closeHandler);
+        }
+      } else if (attempts < 50) {
+        setTimeout(() => waitForScraper(attempts + 1), 100);
+      }
+    };
+    waitForScraper();
+  }
+
   openHistoryInFullscreen(postData) {
     // Convert history images to the format expected by fullscreen modal
     const convertedImages = postData.images.map(image => ({
@@ -1015,14 +974,8 @@ class HistoryManager {
     // Apply current grid columns setting
     this.updateHistoryGridColsUi();
 
-    // Use virtual scrolling for better performance
-    if (this.historyItems.length > 50) {
-      this.initializeVirtualScrolling();
-      this.updateVisibleItems();
-    } else {
-      // For small lists, render all items
-      this.renderAllItems();
-    }
+    // Render all items
+    this.renderAllItems();
 
     // Update toggle button UI after render
     this.updateHistoryViewToggleUi();
@@ -1035,56 +988,95 @@ class HistoryManager {
     console.log(`History rendered in ${renderTime.toFixed(2)}ms`);
   }
 
-  // New: Initialize virtual scrolling
-  initializeVirtualScrolling() {
-    const historyGrid = document.getElementById('historyGrid');
-    if (!historyGrid || this.virtualScrollingInitialized) return;
-    
-    this.virtualScrollingInitialized = true;
-    
-    // Add scroll listener with throttling
-    let scrollTimeout;
-    const handleScroll = () => {
-      if (scrollTimeout) return;
-      scrollTimeout = setTimeout(() => {
-        this.updateVisibleItems();
-        scrollTimeout = null;
-      }, 16); // ~60fps
-    };
-    
-    historyGrid.addEventListener('scroll', handleScroll, { passive: true });
-  }
 
   // New: Render all items (for small lists)
   renderAllItems() {
     const startTime = performance.now();
     const historyGrid = document.getElementById('historyGrid');
     if (!historyGrid) return;
-    
+
     const fragment = document.createDocumentFragment();
     const sizesAttr = this.getHistorySizesAttribute();
     let remainingPrioritySlots = this.getHistoryPriorityCap();
 
-    // Batch render items
-    this.historyItems.forEach((item, index) => {
-      if (!item || !item.id) return;
-      
-      const element = this.createOptimizedHistoryElement(item, index, sizesAttr, remainingPrioritySlots);
-      if (element) {
-        fragment.appendChild(element);
-        if (remainingPrioritySlots > 0) remainingPrioritySlots--;
-      }
-    });
+    if (this.historyViewMode === 'all') {
+      // All images mode: render each image as separate item
+      this.historyItems.forEach((item, itemIndex) => {
+        if (!item || !item.id || !item.images || item.images.length === 0) return;
+
+        item.images.forEach((image, imageIndex) => {
+          const element = this.createAllImagesElement(item, image, itemIndex, imageIndex, sizesAttr, remainingPrioritySlots);
+          if (element) {
+            fragment.appendChild(element);
+            if (remainingPrioritySlots > 0) remainingPrioritySlots--;
+          }
+        });
+      });
+    } else {
+      // Grouped mode: render one item per post (default behavior)
+      this.historyItems.forEach((item, index) => {
+        if (!item || !item.id) return;
+
+        const element = this.createOptimizedHistoryElement(item, index, sizesAttr, remainingPrioritySlots);
+        if (element) {
+          fragment.appendChild(element);
+          if (remainingPrioritySlots > 0) remainingPrioritySlots--;
+        }
+      });
+    }
 
     historyGrid.innerHTML = '';
     historyGrid.appendChild(fragment);
-    
+
     // Re-initialize Lucide icons for new elements
     if (typeof lucide !== 'undefined' && lucide.createIcons) {
       lucide.createIcons();
     }
-    
-    console.log(`All items rendered in ${(performance.now() - startTime).toFixed(2)}ms`);
+
+    console.log(`${this.historyViewMode === 'all' ? 'All images' : 'Grouped'} view rendered in ${(performance.now() - startTime).toFixed(2)}ms`);
+  }
+
+  // New: Create all images element (one per image)
+  createAllImagesElement(item, image, itemIndex, imageIndex, sizesAttr, remainingPrioritySlots) {
+    const timeAgo = this.getTimeAgo(item.searchedAt || item.timestamp);
+    const imageUrl = image.r2Url || '';
+    const altText = this.getHistoryImageAlt(item, image, imageIndex);
+    const fetchPriorityAttr = remainingPrioritySlots > 0 ? ' fetchpriority="high"' : '';
+
+    const div = document.createElement('div');
+    div.className = 'post-item bg-neutral-900 rounded-xl overflow-hidden border border-neutral-800 hover:border-neutral-700 transition-all cursor-pointer group';
+    div.dataset.postData = JSON.stringify(item);
+    div.dataset.imageIndex = imageIndex;
+
+    div.innerHTML = `
+      <div class="aspect-square relative overflow-hidden">
+        <img data-src="${imageUrl}"
+             alt="${altText}"
+             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 blur-sm lazy-image"
+             decoding="async"
+             width="300"
+             height="300"
+             sizes="${sizesAttr}"${fetchPriorityAttr} />
+        <div class="w-full h-full bg-neutral-800 flex items-center justify-center" style="display: none;">
+          <i data-lucide="image" class="w-8 h-8 text-neutral-600"></i>
+        </div>
+
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+          <div class="absolute bottom-2 left-2 right-2">
+            <div class="text-white text-xs font-medium mb-1 truncate">${item.username || 'Unknown'}</div>
+            <div class="text-white/80 text-xs">${timeAgo}</div>
+            ${item.images && item.images.length > 1 ? `<div class="text-white/60 text-xs">${imageIndex + 1}/${item.images.length}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Add click handler to open in fullscreen
+    div.addEventListener('click', () => {
+      this.openHistoryInFullscreenAtIndex(item, imageIndex);
+    });
+
+    return div;
   }
 
   // New: Create optimized history element
@@ -1109,16 +1101,13 @@ class HistoryManager {
     div.innerHTML = `
       <div class="aspect-square relative overflow-hidden">
         ${firstImage ? `
-          <img src="${imageUrl}"
+          <img data-src="${imageUrl}"
                alt="${altText}"
                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 blur-sm lazy-image"
-               loading="lazy"
                decoding="async"
                width="300"
                height="300"
-               sizes="${sizesAttr}"${fetchPriorityAttr}
-               onload="this.classList.remove('blur-sm'); this.classList.add('transition-all', 'duration-300');"
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+               sizes="${sizesAttr}"${fetchPriorityAttr} />
           <div class="w-full h-full bg-neutral-800 flex items-center justify-center" style="display: none;">
             <i data-lucide="image" class="w-8 h-8 text-neutral-600"></i>
           </div>
@@ -1153,34 +1142,118 @@ class HistoryManager {
     return div;
   }
 
-  // Initialize lazy loading for history images
+  // Initialize lazy loading for history images using Intersection Observer
   initializeHistoryLazyLoading() {
     if (!('IntersectionObserver' in window)) {
       console.warn('IntersectionObserver not supported, lazy loading disabled');
+      // Fallback: load all images immediately
+      const historyGrid = document.getElementById('historyGrid');
+      if (historyGrid) {
+        historyGrid.querySelectorAll('img[data-src]').forEach(img => {
+          this.loadLazyImage(img);
+        });
+      }
       return;
     }
 
-    // Optional: Ensure blur is removed if onload didn't fire for some reason
-    const imageObserver = new IntersectionObserver((entries) => {
+    // Disconnect existing observer to prevent duplicates
+    if (this.historyImageObserver) {
+      this.historyImageObserver.disconnect();
+    }
+
+    // Create optimized Intersection Observer with better performance
+    this.historyImageObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const img = entry.target;
-          // If image is still blurred after being visible, force remove blur
-          if (img.classList.contains('blur-sm') && img.complete && img.naturalHeight > 0) {
-            img.classList.remove('blur-sm');
-            img.classList.add('transition-all', 'duration-300');
-          }
-          imageObserver.unobserve(img);
+          
+          // Add loading state
+          img.classList.add('loading');
+          
+          // Load image with slight delay for smoother UX
+          requestAnimationFrame(() => {
+            this.loadLazyImage(img);
+          });
+          
+          // Stop observing once loaded
+          this.historyImageObserver.unobserve(img);
         }
       });
-    }, { rootMargin: '50px' });
+    }, {
+      rootMargin: '200px', // Larger preload area for better UX
+      threshold: 0.01 // Load as soon as any part is visible
+    });
 
-    // Observe all history images that might still be blurred
+    // Observe all lazy images in history grid
     const historyGrid = document.getElementById('historyGrid');
     if (historyGrid) {
-      historyGrid.querySelectorAll('img.lazy-image').forEach(img => {
-        imageObserver.observe(img);
+      const lazyImages = historyGrid.querySelectorAll('img[data-src]');
+      lazyImages.forEach((img, index) => {
+        // Add small delay for progressive loading
+        setTimeout(() => {
+          if (img && img.dataset.src) {
+            this.historyImageObserver.observe(img);
+          }
+        }, index * 50); // Stagger loading by 50ms per image
       });
+    }
+  }
+
+  // Load lazy image by setting src from data-src
+  loadLazyImage(img) {
+    if (!img || !img.dataset.src) return;
+
+    const src = img.dataset.src;
+    const srcset = img.dataset.srcset;
+
+    // Add loading indicator
+    img.classList.add('loading');
+    
+    // Create new image object to preload
+    const tempImg = new Image();
+    
+    tempImg.onload = () => {
+      // Set loading source
+      if (srcset) {
+        img.srcset = srcset;
+      }
+      img.src = src;
+
+      // Remove data attributes
+      delete img.dataset.src;
+      delete img.dataset.srcset;
+      
+      // Remove loading state and add smooth transition
+      img.classList.remove('loading', 'blur-sm');
+      img.classList.add('transition-all', 'duration-500', 'ease-out');
+      
+      // Add subtle fade-in effect
+      img.style.opacity = '0';
+      requestAnimationFrame(() => {
+        img.style.opacity = '1';
+      });
+    };
+    
+    tempImg.onerror = () => {
+      console.warn('Failed to load lazy image:', src);
+      img.classList.remove('loading');
+      
+      // Hide the image and show fallback with animation
+      img.style.opacity = '0';
+      setTimeout(() => {
+        img.style.display = 'none';
+        const fallback = img.nextElementSibling;
+        if (fallback) {
+          fallback.style.display = 'flex';
+          fallback.classList.add('animate-fade-in');
+        }
+      }, 300);
+    };
+    
+    // Start loading
+    tempImg.src = src;
+    if (srcset) {
+      tempImg.srcset = srcset;
     }
   }
 
@@ -1593,6 +1666,17 @@ class HistoryManager {
   async clearHistory() {
     console.log('clearHistory called');
     try {
+      // Abort any ongoing requests
+      if (this.abortController) {
+        this.abortController.abort();
+      }
+
+      // Disconnect lazy loading observer
+      if (this.historyImageObserver) {
+        this.historyImageObserver.disconnect();
+        this.historyImageObserver = null;
+      }
+
       const authHeaders = window.authManager?.getAuthHeaders() || {};
       const resp = await fetch(`${this.apiEndpoint}`, {
         method: 'DELETE',
@@ -1607,9 +1691,24 @@ class HistoryManager {
     } catch (e) {
       console.warn('Server clear history failed, clearing locally', e.message);
     }
+    
+    // Clear cache and items
     this.historyItems = [];
     this.clearCache();
-    this.renderHistory();
+    
+    // Clear UI
+    const historyGrid = document.getElementById('historyGrid');
+    if (historyGrid) {
+      historyGrid.innerHTML = '';
+    }
+    
+    // Show empty state
+    this.showEmptyHistoryState();
+    
+    // Re-initialize lazy loading observer for future use
+    setTimeout(() => {
+      this.initializeHistoryLazyLoading();
+    }, 100);
   }
 
   async removeHistoryItem(itemId) {
