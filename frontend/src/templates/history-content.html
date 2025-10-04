@@ -13,8 +13,11 @@
   <p id="historyEstimatedTime" data-component-name="HistoryEstimatedTime" class="text-neutral-400 text-xs mb-4">Estimated time: calculating...</p>
   
   <!-- Progress bar -->
-  <div class="bg-neutral-700 rounded-full h-2 max-w-xs mx-auto mb-2">
-    <div id="historyProgressBar" data-component-name="HistoryProgressBar" class="bg-gradient-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+  <div class="bg-neutral-700 rounded-full h-3 max-w-sm mx-auto mb-2 overflow-hidden shadow-inner">
+    <div id="historyProgressBar" data-component-name="HistoryProgressBar" class="h-3 rounded-full transition-all duration-500 ease-out relative" style="width: 0%">
+      <!-- Progress bar shine effect -->
+      <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
+    </div>
   </div>
 </div>
 

@@ -5,7 +5,6 @@ const apifyRoutes = require('./apify');
 const sessionRoutes = require('./session');
 const authRoutes = require('./auth');
 const historyRoutes = require('./history');
-const savedRoutes = require('./saved');
 const userRoutes = require('./user');
 const userSettingsRoutes = require('./userSettings');
 const downloadsRoutes = require('./downloads');
@@ -23,7 +22,6 @@ router.use('/apify', apifyRoutes); // Přidávám endpoint pro konsolidovanou Ap
 router.use('/session', sessionRoutes);
 router.use('/auth', authRoutes);
 router.use('/history', historyRoutes);
-router.use('/saved', savedRoutes);
 router.use('/user', userRoutes);
 router.use('/user-settings', userSettingsRoutes);
 router.use('/downloads', downloadsRoutes);
@@ -117,10 +115,6 @@ router.get('/info', (req, res) => {
       'POST /api/history': 'Add item to search history',
       'DELETE /api/history/:id': 'Remove item from search history',
       'DELETE /api/history': 'Clear all search history',
-      'GET /api/saved': 'Get user saved posts',
-      'POST /api/saved': 'Add post to saved posts',
-      'DELETE /api/saved/:id': 'Remove post from saved posts',
-      'DELETE /api/saved': 'Clear all saved posts',
       'GET /api/user-settings': 'Get user settings',
       'PUT /api/user-settings': 'Update user settings',
       'DELETE /api/user-settings': 'Reset user settings to default',

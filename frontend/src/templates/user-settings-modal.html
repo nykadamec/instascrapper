@@ -1,171 +1,258 @@
 <div id="settingsModal" data-component-name="UserSettingsModal" class="fixed inset-0 bg-black/60 backdrop-blur-md hidden z-50 flex items-center justify-center p-4">
-  <div class="bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl max-w-md w-full max-h-[85vh] overflow-hidden border border-neutral-200 dark:border-neutral-700">
-    <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-neutral-200 dark:border-neutral-700 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 bg-blue-500 rounded-xl flex items-center justify-center">
-          <i data-lucide="settings" class="w-4 h-4 text-white"></i>
-        </div>
-        <h2 class="text-base sm:text-lg font-semibold text-neutral-900 dark:text-white" data-i18n="settings.title">Nastavení</h2>
-      </div>
-      <button id="closeSettingsModal" data-component-name="CloseSettingsModalButton" class="text-neutral-400 hover:text-neutral-200 p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all">
+    <div class="bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl max-w-md w-full max-h-[85vh] overflow-hidden border border-neutral-200 dark:border-neutral-700">
+        <div class="px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-5 border-b border-neutral-200 dark:border-neutral-700 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-blue-500 rounded-xl flex items-center justify-center">
+                    <i data-lucide="settings" class="w-3 h-3 sm:w-4 sm:h-4 text-white"></i>
+                </div>
+                <h2 class="text-[10px] sm:text-[11px] md:text-sm font-semibold text-neutral-900 dark:text-white" data-i18n="settings.title">Nastavení</h2>
+            </div>
+            <button id="closeSettingsModal" data-component-name="CloseSettingsModalButton" class="text-neutral-400 hover:text-neutral-200 p-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
-    </div>
-
-    <div class="px-4 sm:px-6 pt-3">
-      <div class="grid grid-cols-3 gap-1 rounded-2xl bg-neutral-100 dark:bg-neutral-800 p-1">
-        <button id="settingsTabGeneral" data-component-name="SettingsTabGeneral" class="rounded-xl py-2 text-sm bg-white dark:bg-neutral-900 shadow text-neutral-900 dark:text-white" data-i18n="settings.tabs.general">General</button>
-        <button id="settingsTabAccount" data-component-name="SettingsTabAccount" class="rounded-xl py-2 text-sm text-neutral-500 dark:text-neutral-300" data-i18n="settings.tabs.account">Account</button>
-        <button id="settingsTabApi" data-component-name="SettingsTabApi" class="rounded-xl py-2 text-sm text-neutral-500 dark:text-neutral-300" data-i18n="settings.tabs.api">API</button>
-      </div>
-    </div>
-
-    <div class="px-4 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-6 overflow-y-auto" style="max-height: calc(85vh - 160px)">
-      <form id="settingsForm" data-component-name="SettingsForm" class="space-y-4 sm:space-y-6" data-settings-section="general">
-        <!-- Theme Setting -->
-        <div class="space-y-2">
-          <label class="text-xs font-medium text-neutral-700 dark:text-neutral-300" data-i18n="settings.theme">Téma aplikace</label>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="themeSetting" data-component-name="ThemeSettingSelect" class="w-full bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-neutral-900 dark:text-white">
-              <option value="dark" data-i18n="settings.dark">Tmavé</option>
-              <option value="light" data-i18n="settings.light">Světlé</option>
-              <option value="auto" data-i18n="settings.auto">Auto</option>
-            </select>
-          </div>
-        </div>
-        
-        <!-- Auto Download Setting -->
-        <div class="flex items-center justify-between p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700">
-          <div>
-            <div class="text-xs font-medium text-neutral-700 dark:text-neutral-300" data-i18n="settings.autoDownload">Automatické stahování</div>
-            <div class="text-xs text-neutral-500 dark:text-neutral-400" data-i18n="settings.autoDownloadHelp">Stahovat obrázky po scrapingu</div>
-          </div>
-          <label class="relative inline-flex cursor-pointer">
-            <input type="checkbox" id="autoDownloadSetting" data-component-name="AutoDownloadSettingToggle" class="sr-only peer">
-            <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
-          </label>
-        </div>
-        
-        <!-- Image Quality Setting -->
-        <div class="space-y-2">
-          <label class="text-xs font-medium text-neutral-700 dark:text-neutral-300" data-i18n="settings.imageQuality">Kvalita obrázků</label>
-          <select id="imageQualitySetting" data-component-name="ImageQualitySettingSelect" class="w-full bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-neutral-900 dark:text-white">
-            <option value="high" data-i18n="settings.quality.high">Vysoká</option>
-            <option value="medium" data-i18n="settings.quality.medium">Střední</option>
-            <option value="low" data-i18n="settings.quality.low">Nízká</option>
-          </select>
-        </div>
-        
-        <!-- Show Notifications Setting -->
-        <div class="flex items-center justify-between p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700">
-          <div>
-            <div class="text-xs font-medium text-neutral-700 dark:text-neutral-300" data-i18n="settings.notifications">Notifikace</div>
-            <div class="text-xs text-neutral-500 dark:text-neutral-400" data-i18n="settings.notificationsHelp">Zobrazovat toast notifikace</div>
-          </div>
-          <label class="relative inline-flex cursor-pointer">
-            <input type="checkbox" id="showNotificationsSetting" data-component-name="ShowNotificationsSettingToggle" class="sr-only peer">
-            <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
-          </label>
-        </div>
-        
-        <!-- Save History Setting -->
-        <div class="flex items-center justify-between p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700">
-          <div>
-            <div class="text-xs font-medium text-neutral-700 dark:text-neutral-300" data-i18n="settings.saveHistory">Ukládat historii</div>
-            <div class="text-xs text-neutral-500 dark:text-neutral-400" data-i18n="settings.saveHistoryHelp">Uchovávat historii stažených příspěvků</div>
-          </div>
-          <label class="relative inline-flex cursor-pointer">
-            <input type="checkbox" id="saveHistorySetting" data-component-name="SaveHistorySettingToggle" class="sr-only peer">
-            <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
-          </label>
         </div>
 
-        <!-- Fast Mode Setting -->
-        <div class="flex items-center justify-between p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700">
-          <div>
-            <div class="text-xs font-medium text-neutral-700 dark:text-neutral-300" data-i18n="settings.fastMode">Rychlý režim</div>
-            <div class="text-xs text-neutral-500 dark:text-neutral-400" data-i18n="settings.fastModeHelp">Automaticky spustit scraping po vložení platné URL</div>
-          </div>
-          <label class="relative inline-flex cursor-pointer">
-            <input type="checkbox" id="fastModeSetting" data-component-name="FastModeSettingToggle" class="sr-only peer">
-            <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
-          </label>
-        </div>
-        
-        <!-- Action Buttons -->
-        <div class="px-0 sm:px-0">
-          <div class="flex flex-col sm:flex-row gap-2">
-            <button type="button" id="resetSettingsBtn" data-component-name="ResetSettingsButton" class="flex-1 flex items-center justify-center gap-2 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 font-medium py-2 px-3 rounded-xl border border-neutral-200 dark:border-neutral-700 transition-all text-xs" data-i18n="settings.reset">
-              <i data-lucide="refresh-ccw" class="w-4 h-4"></i>
-              Resetovat
-            </button>
-            <button type="submit" class="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-3 rounded-xl transition-all shadow-lg shadow-blue-500/25 text-xs" data-i18n="settings.save">
-              <i data-lucide="check" class="w-4 h-4"></i>
-              Uložit změny
-            </button>
-          </div>
-        </div>
-      </form>
-
-      <div id="settingsAccountSection" class="hidden space-y-4 sm:space-y-6" data-settings-section="account">
-        <!-- Change Email -->
-        <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-2">
-          <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-sm font-medium" data-i18n="settings.account.changeEmail">
-            <i data-lucide="mail" class="w-4 h-4"></i>
-            Změnit email
-          </div>
-          <div class="grid grid-cols-1 gap-2">
-            <input id="settingsEmail" data-component-name="SettingsEmailInput" type="email" data-i18n-attr="placeholder:settings.account.emailPlaceholder" class="w-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-neutral-900 dark:text-white" placeholder="novy@email.com" />
-            <button id="settingsEmailSave" data-component-name="SettingsEmailSaveButton" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium py-2 px-3 rounded-xl transition-all w-full" data-i18n="settings.account.saveEmail">Uložit email</button>
-          </div>
-        </div>
-
-        <!-- Change Password -->
-        <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-2">
-          <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-sm font-medium" data-i18n="settings.account.changePassword">
-            <i data-lucide="key" class="w-4 h-4"></i>
-            Změnit heslo
-          </div>
-          <div class="grid grid-cols-1 gap-2">
-            <input id="settingsCurrentPassword" data-component-name="SettingsCurrentPasswordInput" type="password" data-i18n-attr="placeholder:settings.account.currentPassword" class="w-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-neutral-900 dark:text-white" placeholder="Současné heslo" />
-            <input id="settingsNewPassword" data-component-name="SettingsNewPasswordInput" type="password" data-i18n-attr="placeholder:settings.account.newPassword" class="w-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-neutral-900 dark:text-white" placeholder="Nové heslo" />
-            <input id="settingsConfirmPassword" data-component-name="SettingsConfirmPasswordInput" type="password" data-i18n-attr="placeholder:settings.account.confirmNewPassword" class="w-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-neutral-900 dark:text-white" placeholder="Potvrdit nové heslo" />
-            <button id="settingsPasswordSave" data-component-name="SettingsPasswordSaveButton" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium py-2 px-3 rounded-xl transition-all w-full" data-i18n="settings.account.savePassword">Uložit heslo</button>
-          </div>
-        </div>
-
-        <!-- Delete Account -->
-        <div class="bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200 dark:border-red-700 p-3 space-y-2">
-          <div class="flex items-center gap-2 text-red-700 dark:text-red-300 text-sm font-medium" data-i18n="settings.account.deleteAccount">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-            Zrušit účet
-          </div>
-          <div class="grid grid-cols-1 gap-2">
-            <input id="settingsDeletePassword" data-component-name="SettingsDeletePasswordInput" type="password" data-i18n-attr="placeholder:settings.account.confirmPassword" class="w-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-red-700 rounded-xl px-3 py-2 text-neutral-900 dark:text-white" placeholder="Potvrďte heslo" />
-            <button id="settingsDeleteAccount" data-component-name="SettingsDeleteAccountButton" class="bg-red-600 hover:bg-red-700 text-white text-xs font-medium py-2 px-3 rounded-xl transition-all w-full" data-i18n="settings.account.deleteAccountBtn">Smazat účet</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="settingsApiSection" class="hidden space-y-4 sm:space-y-6" data-settings-section="api">
-        <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-xs font-medium text-neutral-700 dark:text-neutral-300" data-i18n="settings.api.useCustomToken">Použít vlastní Apify API token</div>
-              <div class="text-xs text-neutral-500 dark:text-neutral-400" data-i18n="settings.api.advancedNote">Pokročilé: přepište výchozí serverový token</div>
+        <div class="px-3 sm:px-4 md:px-6 pt-2 sm:pt-3">
+            <div class="grid grid-cols-4 gap-1 rounded-2xl bg-neutral-100 dark:bg-neutral-800 p-1">
+                <button id="settingsTabGeneral" data-component-name="SettingsTabGeneral" class="rounded-xl py-2 text-[10px] sm:text-[11px] md:text-xs bg-white dark:bg-neutral-900 shadow text-neutral-900 dark:text-white" data-i18n="settings.tabs.general">General</button>
+                <button id="settingsTabAccount" data-component-name="SettingsTabAccount" class="rounded-xl py-2 text-[10px] sm:text-[11px] md:text-xs text-neutral-500 dark:text-neutral-300" data-i18n="settings.tabs.account">Account</button>
+                <button id="settingsTabApi" data-component-name="SettingsTabApi" class="rounded-xl py-2 text-[10px] sm:text-[11px] md:text-xs text-neutral-500 dark:text-neutral-300" data-i18n="settings.tabs.api">API</button>
+                <button id="settingsTabDev" data-component-name="SettingsTabDev" class="rounded-xl py-2 text-[10px] sm:text-[11px] md:text-xs text-neutral-500 dark:text-neutral-300" data-i18n="settings.tabs.dev">Dev</button>
             </div>
-            <label class="relative inline-flex cursor-pointer">
-              <input type="checkbox" id="useCustomApifyToken" data-component-name="UseCustomApifyTokenToggle" class="sr-only peer">
-              <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
-            </label>
-          </div>
-          <div class="grid grid-cols-1 gap-2">
-            <input id="apifyTokenInput" data-component-name="ApifyTokenInput" type="password" data-i18n-attr="placeholder:settings.api.tokenPlaceholder" class="w-full bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-neutral-900 dark:text-white" placeholder="Apify API token" />
-            <button id="settingsApiSave" data-component-name="SettingsApiSaveButton" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium py-2 px-3 rounded-xl transition-all w-full" data-i18n="settings.api.saveApiSettings">Uložit API nastavení</button>
-          </div>
-          <div class="text-[11px] text-neutral-500 dark:text-neutral-400" data-i18n="settings.api.tokenInfo">Token se uloží mezi uživatelská nastavení. Pro plnou funkčnost je potřeba, aby backend podporoval override tokenu per request.</div>
         </div>
-      </div>
+
+        <div class="px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-5 space-y-3 sm:space-y-4 md:space-y-6 overflow-y-auto" style="max-height: calc(85vh - 160px)">
+            <form id="settingsForm" data-component-name="SettingsForm" class="space-y-4 sm:space-y-6" data-settings-section="general">
+                <!-- Theme Setting -->
+                <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-2 sm:p-3 space-y-2">
+                    <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-[10px] sm:text-[11px] md:text-xs font-medium">
+                        <i data-lucide="palette" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                        <span data-i18n="settings.theme">Téma aplikace</span>
+                    </div>
+                    <select id="themeSetting" data-component-name="ThemeSettingSelect" class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-[9px] sm:text-[10px] md:text-[11px] text-neutral-900 dark:text-white">
+                        <option value="dark" data-i18n="settings.dark">Tmavé</option>
+                        <option value="light" data-i18n="settings.light">Světlé</option>
+                        <option value="auto" data-i18n="settings.auto">Auto</option>
+                    </select>
+                </div>
+
+                <!-- Auto Download Setting -->
+                <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-2 sm:p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-[10px] sm:text-[11px] md:text-xs font-medium">
+                                <i data-lucide="download" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                                <span data-i18n="settings.autoDownload">Automatické stahování</span>
+                            </div>
+                            <div class="text-[9px] sm:text-[10px] md:text-[11px] text-neutral-500 dark:text-neutral-400 mt-1" data-i18n="settings.autoDownloadHelp">Stahovat obrázky po scrapingu</div>
+                        </div>
+                        <label class="relative inline-flex cursor-pointer">
+                            <input type="checkbox" id="autoDownloadSetting" data-component-name="AutoDownloadSettingToggle" class="sr-only peer">
+                            <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Image Quality Setting -->
+                <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-2 sm:p-3 space-y-2">
+                    <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-[10px] sm:text-[11px] md:text-xs font-medium">
+                        <i data-lucide="image" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                        <span data-i18n="settings.imageQuality">Kvalita obrázků</span>
+                    </div>
+                    <select id="imageQualitySetting" data-component-name="ImageQualitySettingSelect" class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-[9px] sm:text-[10px] md:text-[11px] text-neutral-900 dark:text-white">
+                        <option value="high" data-i18n="settings.quality.high">Vysoká</option>
+                        <option value="medium" data-i18n="settings.quality.medium">Střední</option>
+                        <option value="low" data-i18n="settings.quality.low">Nízká</option>
+                    </select>
+                </div>
+
+                <!-- Show Notifications Setting -->
+                <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-2 sm:p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-[10px] sm:text-[11px] md:text-xs font-medium">
+                                <i data-lucide="bell" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                                <span data-i18n="settings.notifications">Notifikace</span>
+                            </div>
+                            <div class="text-[9px] sm:text-[10px] md:text-[11px] text-neutral-500 dark:text-neutral-400 mt-1" data-i18n="settings.notificationsHelp">Zobrazovat toast notifikace</div>
+                        </div>
+                        <label class="relative inline-flex cursor-pointer">
+                            <input type="checkbox" id="showNotificationsSetting" data-component-name="ShowNotificationsSettingToggle" class="sr-only peer">
+                            <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Save History Setting -->
+                <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-2 sm:p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-[10px] sm:text-[11px] md:text-xs font-medium">
+                                <i data-lucide="history" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                                <span data-i18n="settings.saveHistory">Ukládat historii</span>
+                            </div>
+                            <div class="text-[9px] sm:text-[10px] md:text-[11px] text-neutral-500 dark:text-neutral-400 mt-1" data-i18n="settings.saveHistoryHelp">Uchovávat historii stažených příspěvků</div>
+                        </div>
+                        <label class="relative inline-flex cursor-pointer">
+                            <input type="checkbox" id="saveHistorySetting" data-component-name="SaveHistorySettingToggle" class="sr-only peer">
+                            <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Fast Mode Setting -->
+                <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-2 sm:p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-[10px] sm:text-[11px] md:text-xs font-medium">
+                                <i data-lucide="zap" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                                <span data-i18n="settings.fastMode">Rychlý režim</span>
+                            </div>
+                            <div class="text-[9px] sm:text-[10px] md:text-[11px] text-neutral-500 dark:text-neutral-400 mt-1" data-i18n="settings.fastModeHelp">Automaticky spustit scraping po vložení platné URL</div>
+                        </div>
+                        <label class="relative inline-flex cursor-pointer">
+                            <input type="checkbox" id="fastModeSetting" data-component-name="FastModeSettingToggle" class="sr-only peer">
+                            <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <button type="button" id="resetSettingsBtn" data-component-name="ResetSettingsButton" class="flex-1 flex items-center justify-center gap-2 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 font-medium py-2 px-3 rounded-xl border border-neutral-200 dark:border-neutral-700 transition-all text-[9px] sm:text-[10px] md:text-[11px]"
+                        data-i18n="settings.reset">
+                        <i data-lucide="refresh-ccw" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                        Resetovat
+                    </button>
+                    <button type="submit" class="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-3 rounded-xl transition-all shadow-lg shadow-blue-500/25 text-[9px] sm:text-[10px] md:text-[11px]" data-i18n="settings.save">
+                        <i data-lucide="check" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                        Uložit změny
+                    </button>
+                </div>
+            </form>
+
+            <div id="settingsAccountSection" class="hidden space-y-4 sm:space-y-6" data-settings-section="account">
+                <!-- Change Email -->
+                <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-3">
+                    <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-[10px] sm:text-[11px] md:text-xs font-medium">
+                        <i data-lucide="mail" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                        <span data-i18n="settings.account.changeEmail">Změnit email</span>
+                    </div>
+                    <div class="space-y-2">
+                        <input id="settingsEmail" data-component-name="SettingsEmailInput" type="email" data-i18n-attr="placeholder:settings.account.emailPlaceholder" class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-[9px] sm:text-[10px] md:text-[11px] text-neutral-900 dark:text-white"
+                            placeholder="novy@email.com" />
+                        <button id="settingsEmailSave" data-component-name="SettingsEmailSaveButton" class="bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-[11px] md:text-xs font-medium py-2 px-3 rounded-xl transition-all w-full" data-i18n="settings.account.saveEmail">Uložit email</button>
+                    </div>
+                </div>
+
+                <!-- Change Password -->
+                <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-3">
+                    <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-[10px] sm:text-[11px] md:text-xs font-medium">
+                        <i data-lucide="key" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                        <span data-i18n="settings.account.changePassword">Změnit heslo</span>
+                    </div>
+                    <div class="space-y-2">
+                        <input id="settingsCurrentPassword" data-component-name="SettingsCurrentPasswordInput" type="password" data-i18n-attr="placeholder:settings.account.currentPassword" class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-[9px] sm:text-[10px] md:text-[11px] text-neutral-900 dark:text-white"
+                            placeholder="Současné heslo" />
+                        <input id="settingsNewPassword" data-component-name="SettingsNewPasswordInput" type="password" data-i18n-attr="placeholder:settings.account.newPassword" class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-[9px] sm:text-[10px] md:text-[11px] text-neutral-900 dark:text-white"
+                            placeholder="Nové heslo" />
+                        <input id="settingsConfirmPassword" data-component-name="SettingsConfirmPasswordInput" type="password" data-i18n-attr="placeholder:settings.account.confirmNewPassword" class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-[9px] sm:text-[10px] md:text-[11px] text-neutral-900 dark:text-white"
+                            placeholder="Potvrdit nové heslo" />
+                        <button id="settingsPasswordSave" data-component-name="SettingsPasswordSaveButton" class="bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-[11px] md:text-xs font-medium py-2 px-3 rounded-xl transition-all w-full" data-i18n="settings.account.savePassword">Uložit heslo</button>
+                    </div>
+                </div>
+
+                <!-- Delete Account -->
+                <div class="bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200 dark:border-red-700 p-2 sm:p-3 space-y-2 sm:space-y-3">
+                    <div class="flex items-center gap-2 text-red-700 dark:text-red-300 text-[10px] sm:text-[11px] md:text-xs font-medium">
+                        <i data-lucide="trash-2" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                        <span data-i18n="settings.account.deleteAccount">Zrušit účet</span>
+                    </div>
+                    <div class="space-y-2">
+                        <input id="settingsDeletePassword" data-component-name="SettingsDeletePasswordInput" type="password" data-i18n-attr="placeholder:settings.account.confirmPassword" class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-red-700 rounded-xl px-3 py-2 text-[9px] sm:text-[10px] md:text-[11px] text-neutral-900 dark:text-white"
+                            placeholder="Potvrďte heslo" />
+                        <button id="settingsDeleteAccount" data-component-name="SettingsDeleteAccountButton" class="bg-red-600 hover:bg-red-700 text-white text-[10px] sm:text-[11px] md:text-xs font-medium py-2 px-3 rounded-xl transition-all w-full" data-i18n="settings.account.deleteAccountBtn">Smazat účet</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settingsApiSection" class="hidden space-y-4 sm:space-y-6" data-settings-section="api">
+                <div class="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-3">
+                    <div class="flex items-center gap-2 text-neutral-900 dark:text-white text-[10px] sm:text-[11px] md:text-xs font-medium">
+                        <i data-lucide="settings-2" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                        <span data-i18n="settings.api.useCustomToken">Použít vlastní Apify API token</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="text-[9px] sm:text-[10px] md:text-[11px] text-neutral-500 dark:text-neutral-400" data-i18n="settings.api.advancedNote">Pokročilé: přepište výchozí serverový token</div>
+                        <label class="relative inline-flex cursor-pointer">
+                            <input type="checkbox" id="useCustomApifyToken" data-component-name="UseCustomApifyTokenToggle" class="sr-only peer">
+                            <div class="w-10 h-5 bg-neutral-300 dark:bg-neutral-600 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"></div>
+                        </label>
+                    </div>
+                    <div class="space-y-2">
+                        <input id="apifyTokenInput" data-component-name="ApifyTokenInput" type="password" data-i18n-attr="placeholder:settings.api.tokenPlaceholder" class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-xl px-3 py-2 text-[9px] sm:text-[10px] md:text-[11px] text-neutral-900 dark:text-white"
+                            placeholder="Apify API token" />
+                        <button id="settingsApiSave" data-component-name="SettingsApiSaveButton" class="bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-[11px] md:text-xs font-medium py-2 px-3 rounded-xl transition-all w-full" data-i18n="settings.api.saveApiSettings">Uložit API nastavení</button>
+                    </div>
+                    <div class="text-[9px] sm:text-[10px] md:text-[11px] text-neutral-500 dark:text-neutral-400" data-i18n="settings.api.tokenInfo">Token se uloží mezi uživatelská nastavení. Pro plnou funkčnost je potřeba, aby backend podporoval override tokenu per request.</div>
+                </div>
+            </div>
+
+            <div id="settingsDevSection" class="hidden space-y-4 sm:space-y-6" data-settings-section="dev">
+                <div class="bg-orange-50 dark:bg-orange-900/20 rounded-xl border border-orange-200 dark:border-orange-700 p-3 sm:p-4 space-y-3 sm:space-y-4">
+                    <div class="flex items-center gap-2 text-orange-700 dark:text-orange-300 text-[10px] sm:text-[11px] md:text-xs font-medium">
+                        <i data-lucide="code" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                        <span data-i18n="settings.dev.title">Vývojářské nástroje</span>
+                    </div>
+
+                    <!-- Cache Reset -->
+                    <div class="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-3">
+                        <div class="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 text-[10px] sm:text-[11px] md:text-xs font-medium">
+                            <i data-lucide="trash-2" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                            <span data-i18n="settings.dev.cacheReset">Reset cache</span>
+                        </div>
+                        <div class="text-[9px] sm:text-[10px] md:text-[11px] text-neutral-500 dark:text-neutral-400 space-y-1">
+                            <div data-i18n="settings.dev.cacheResetHelp">Vymaže veškerou lokální cache dat včetně historie a dočasných souborů.</div>
+                            <div class="text-[9px] sm:text-[10px] md:text-[11px] text-orange-600 dark:text-orange-400">
+                                <strong data-i18n="settings.dev.warning">Upozornění:</strong>
+                                <span data-i18n="settings.dev.cacheResetWarning">Tato akce je nevratná a může ovlivnit výkon aplikace.</span>
+                            </div>
+                        </div>
+                        <button id="resetCacheBtn" data-component-name="ResetCacheButton" class="w-full bg-orange-600 hover:bg-orange-700 text-white text-[10px] sm:text-[11px] md:text-xs font-medium py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-2"
+                            data-i18n="settings.dev.resetCacheBtn">
+              <i data-lucide="refresh-ccw" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+              Resetovat cache
+            </button>
+                    </div>
+
+                    <!-- Cache Status -->
+                    <div class="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-3 space-y-2">
+                        <div class="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 text-[10px] sm:text-[11px] md:text-xs font-medium">
+                            <i data-lucide="database" class="w-3 h-3 sm:w-4 sm:h-4"></i>
+                            <span data-i18n="settings.dev.cacheStatus">Stav cache</span>
+                        </div>
+                        <div id="cacheStatusInfo" class="text-[9px] sm:text-[10px] md:text-[11px] text-neutral-500 dark:text-neutral-400 space-y-1">
+                            <div class="flex justify-between">
+                                <span data-i18n="settings.dev.historyItems">Položky historie:</span>
+                                <span id="historyCacheCount" class="font-mono">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span data-i18n="settings.dev.localStorageSize">LocalStorage velikost:</span>
+                                <span id="localStorageSize" class="font-mono">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span data-i18n="settings.dev.lastCacheUpdate">Poslední aktualizace:</span>
+                                <span id="lastCacheUpdate" class="font-mono">-</span>
+                            </div>
+                        </div>
+                        <button id="refreshCacheStatusBtn" data-component-name="RefreshCacheStatusButton" class="w-full bg-neutral-600 hover:bg-neutral-700 text-white text-[10px] sm:text-[11px] md:text-xs font-medium py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-2"
+                            data-i18n="settings.dev.refreshStatusBtn">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              Aktualizovat stav
+            </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 </div>

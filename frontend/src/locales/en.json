@@ -159,7 +159,8 @@
     "tabs": {
       "general": "General",
       "account": "Account",
-      "api": "API"
+      "api": "API",
+      "dev": "Dev"
     },
     "account": {
       "changeEmail": "Change email",
@@ -180,6 +181,19 @@
       "tokenPlaceholder": "Apify API token",
       "saveApiSettings": "Save API settings",
       "tokenInfo": "The token will be saved among user settings. For full functionality the backend must support per-request token override."
+    },
+    "dev": {
+      "title": "Developer Tools",
+      "cacheReset": "Reset Cache",
+      "cacheResetHelp": "Clears all local cache data including history and temporary files.",
+      "warning": "Warning:",
+      "cacheResetWarning": "This action is irreversible and may affect app performance.",
+      "resetCacheBtn": "Reset Cache",
+      "cacheStatus": "Cache Status",
+      "historyItems": "History items:",
+      "localStorageSize": "LocalStorage size:",
+      "lastCacheUpdate": "Last update:",
+      "refreshStatusBtn": "Refresh Status"
     }
   },
   "onboarding": {

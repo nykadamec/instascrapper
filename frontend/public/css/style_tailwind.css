@@ -82,6 +82,29 @@
   animation: animate-fade-in 0.3s ease-out;
 }
 
+/* Refresh indicator styles */
+#historyRefreshIndicator {
+  animation: slideInRight 0.3s ease-out;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#historyRefreshIndicator:hover {
+  transform: scale(1.05);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 /* Dark mode colors */
 .dark {
   --bg-primary: #111827;

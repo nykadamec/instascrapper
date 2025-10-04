@@ -81,7 +81,16 @@ class HistoryRoutes {
       });
     }
 
-    const history = await d1Utils.getUserHistory(userId, 200);
+    // Support for background refresh with 'since' parameter
+    const sinceTimestamp = req.query.since ? parseInt(req.query.since) : null;
+    let limit = 200;
+
+    // For background refresh, limit to recent items
+    if (sinceTimestamp) {
+      limit = 50; // Smaller limit for background checks
+    }
+
+    const history = await d1Utils.getUserHistory(userId, limit);
 
     // Převod images z JSON string na objekty a generování R2 URL
     const processedHistory = history.map(item => {
@@ -135,11 +144,28 @@ class HistoryRoutes {
       };
     });
 
-    res.json({
+    // Check for new items if this is a background refresh request
+    let hasUpdates = false;
+    if (sinceTimestamp) {
+      const newestItem = processedHistory[0]; // Assuming history is sorted by newest first
+      if (newestItem && newestItem.timestamp) {
+        const newestTimestamp = new Date(newestItem.timestamp).getTime();
+        hasUpdates = newestTimestamp > sinceTimestamp;
+      }
+    }
+
+    const response = {
       success: true,
       history: processedHistory,
       count: processedHistory.length
-    });
+    };
+
+    // Add hasUpdates flag for background refresh
+    if (sinceTimestamp !== null) {
+      response.hasUpdates = hasUpdates;
+    }
+
+    res.json(response);
   } catch (error) {
     logger.error('Error fetching history:', error);
     res.status(500).json({
